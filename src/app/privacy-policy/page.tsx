@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
+import { pageMetadata } from "@/lib/metadata";
+import { cardClass } from "@/lib/ui";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy – ExamPrep India",
+  description:
+    "Read the ExamPrep India Privacy Policy. Learn what information we collect, how we use cookies and local storage, how we protect your data, and the choices you have.",
+  path: "/privacy-policy",
+  keywords: ["ExamPrep India privacy policy", "privacy", "cookies", "personal data"],
+});
+
+export default function PrivacyPolicyPage() {
+  return (
+    <>
+      <PageHeader
+        breadcrumbs={[{ label: "Privacy Policy" }]}
+        eyebrow="Legal"
+        title="Privacy Policy"
+        description="This policy explains what information ExamPrep India collects, why we collect it, how we use it and the choices you have. We keep data collection to the minimum needed to run a free study site."
+      />
+
+      <section className="py-8 sm:py-10">
+        <div className="wrap">
+          <div className={`${cardClass} mx-auto max-w-4xl p-5 sm:p-8 lg:p-10`}>
+            <div className="article-body">
+              <p>
+                <strong>Last updated:</strong> 26 December 2026
+              </p>
+
+              <h2>1. Who we are</h2>
+              <p>
+                ExamPrep India (“we”, “us”, “our”) is an independent educational website that provides free study
+                resources for Indian competitive exams. This policy applies to the website, its pages, forms and tools.
+                It does not apply to third-party websites that we link to.
+              </p>
+
+              <h2>2. Information we collect</h2>
+              <p>
+                You do not need an account to use ExamPrep India. We collect only the information you give us or that is
+                needed to run the site:
+              </p>
+              <ul>
+                <li><strong>Saved items and quiz scores:</strong> articles you save, questions you save and your quiz scores are stored only in your browser’s local storage. They are not sent to or stored on our servers.</li>
+                <li><strong>Messages you send:</strong> your name, email address and message when you use the contact form.</li>
+                <li><strong>Newsletter subscriptions:</strong> your email address if you choose to subscribe, and the date of subscription.</li>
+                <li><strong>Basic technical data:</strong> standard server logs such as IP address, browser type and pages visited, used for security and to keep the site working. Our hosting provider may keep similar logs.</li>
+              </ul>
+              <p>
+                We do not ask for your date of birth, address, ID numbers, payment details or exam roll numbers. Please
+                do not send sensitive personal information through the contact form.
+              </p>
+
+              <h2>3. How we use your information</h2>
+              <ul>
+                <li>To send newsletter emails if you subscribed.</li>
+                <li>To reply to your contact messages and fix errors you report.</li>
+                <li>To protect the site against abuse, spam and technical faults.</li>
+                <li>To understand which pages are useful, using aggregate information only.</li>
+              </ul>
+              <p>We do not sell your personal information. We do not show third-party advertising based on your data.</p>
+
+              <h2>4. Cookies and local storage</h2>
+              <ul>
+                <li><strong>Saved library:</strong> the articles and questions you save and your quiz scores are kept in your browser’s local storage, so you can find them later.</li>
+                <li><strong>Theme preference:</strong> a value saved in your browser’s local storage so the site remembers whether you chose light or dark mode.</li>
+                <li><strong>No advertising cookies:</strong> we do not use advertising or cross-site tracking cookies.</li>
+              </ul>
+              <p>
+                You can clear local storage in your browser at any time. This removes your saved items, quiz scores and
+                theme choice from your device.
+              </p>
+
+              <h2>5. Service providers</h2>
+              <p>Some features depend on outside providers:</p>
+              <ul>
+                <li><strong>Hosting:</strong> our hosting provider (Vercel) runs the site and keeps standard server logs on our behalf.</li>
+                <li><strong>External links:</strong> book “Buy” links and mock test “Visit” links open third-party sites. Their privacy practices are governed by their own policies.</li>
+              </ul>
+
+              <h2>6. Data security and retention</h2>
+              <p>
+                We use reasonable technical and organisational measures to protect data, including encrypted
+                connections in production. No method of storage or transfer is fully secure, so we cannot guarantee
+                absolute security. Contact messages are kept for up to 24 months. Newsletter records are kept until you
+                ask us to remove them. Your saved items and quiz scores stay on your own device.
+              </p>
+
+              <h2>7. Your choices and rights</h2>
+              <ul>
+                <li>Clear your saved items, quiz scores and theme choice from your browser at any time.</li>
+                <li>Unsubscribe from the newsletter by contacting us.</li>
+                <li>Ask us to delete a contact message or newsletter subscription.</li>
+                <li>Withdraw consent for optional features without affecting your use of the free study content.</li>
+              </ul>
+              <p>
+                To make a request, use the{" "}
+                <Link href="/contact">contact form</Link> and write from the email address you used. We may take up to
+                30 days to respond.
+              </p>
+
+              <h2>8. Children’s privacy</h2>
+              <p>
+                The site is intended for students who are preparing for exams after Class 10 or higher. It is not
+                directed at children under 13. If you are under 18, please use the site with the permission of a parent
+                or guardian.
+              </p>
+
+              <h2>9. Changes to this policy</h2>
+              <p>
+                We may update this policy as the site changes. We will change the “Last updated” date above and, for
+                major changes, show a notice on the site. Continued use after an update means you accept the revised
+                policy.
+              </p>
+
+              <h2>10. Contact</h2>
+              <p>
+                Questions about this policy? <Link href="/contact">Send us a message</Link>. You can also read our{" "}
+                <Link href="/terms-of-service">Terms of Service</Link>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

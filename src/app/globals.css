@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    background-image: radial-gradient(60rem 30rem at 85% -10%, rgb(99 102 241 / 0.07), transparent 60%);
+    background-repeat: no-repeat;
+  }
+
+  .dark body {
+    background-image: radial-gradient(60rem 30rem at 85% -10%, rgb(79 70 229 / 0.16), transparent 60%);
+  }
+
+  :focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .wrap {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wrap {
+    padding-inline: 2rem;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Modern SaaS-style surface helpers ------------------------------------- */
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(100 116 139 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(100 116 139 / 0.1) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.08) 1px, transparent 1px);
+}
+
+.text-gradient {
+  background-image: linear-gradient(100deg, #2563eb 0%, #4f46e5 48%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient {
+  background-image: linear-gradient(100deg, #93c5fd 0%, #a5b4fc 48%, #c4b5fd 100%);
+}
+
+.glass-panel {
+  border: 1px solid rgb(226 232 240 / 0.8);
+  background: rgb(255 255 255 / 0.75);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 30px 60px -30px rgb(79 70 229 / 0.25);
+  backdrop-filter: blur(18px);
+}
+
+.dark .glass-panel {
+  border-color: rgb(255 255 255 / 0.08);
+  background: rgb(15 23 42 / 0.6);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+
+/* Article typography (used for blog posts and legal pages) */
+.article-body {
+  color: #334155;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+
+.dark .article-body {
+  color: #cbd5e1;
+}
+
+.article-body > *:first-child {
+  margin-top: 0;
+}
+
+.article-body h2 {
+  color: #0f172a;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 2.25rem 0 0.85rem;
+  scroll-margin-top: 6rem;
+}
+
+.article-body h3 {
+  color: #0f172a;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 1.75rem 0 0.6rem;
+  scroll-margin-top: 6rem;
+}
+
+.dark .article-body h2,
+.dark .article-body h3 {
+  color: #f1f5f9;
+}
+
+.article-body p {
+  margin: 0 0 1.15rem;
+}
+
+.article-body ul,
+.article-body ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.4rem;
+}
+
+.article-body ul {
+  list-style: disc;
+}
+
+.article-body ol {
+  list-style: decimal;
+}
+
+.article-body li {
+  margin-bottom: 0.5rem;
+  padding-left: 0.2rem;
+}
+
+.article-body li::marker {
+  color: #4f46e5;
+  font-weight: 600;
+}
+
+.article-body a {
+  color: #4338ca;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-body a:hover {
+  color: #3730a3;
+}
+
+.dark .article-body a {
+  color: #a5b4fc;
+}
+
+.dark .article-body a:hover {
+  color: #c7d2fe;
+}
+
+.article-body strong {
+  color: #0f172a;
+  font-weight: 650;
+}
+
+.dark .article-body strong {
+  color: #f8fafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

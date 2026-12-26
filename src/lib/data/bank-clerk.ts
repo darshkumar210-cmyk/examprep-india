@@ -1,0 +1,91 @@
+import type { ExamConfig } from "@/lib/types";
+import { bankClerkPattern, bankClerkSyllabus, bankClerkSubjects } from "./bank-shared";
+
+export const bankClerkExams: ExamConfig[] = [
+  {
+    id: 6,
+    name: "IBPS Clerk",
+    shortName: "IBPS Clerk",
+    slug: "ibps-clerk",
+    category: "Banking",
+    nextExamDate: "2027-12-05",
+    difficulty: "Easy",
+    avgApplicants: 1200000,
+    conductingBody: "Institute of Banking Personnel Selection (IBPS)",
+    description:
+      "IBPS Clerk recruits clerical cadre staff for public sector banks. It is one of the most accessible banking exams: the Prelims and Mains papers test basic speed in English, Quantitative Aptitude, Reasoning and General Awareness. Good accuracy can cover up for average speed.",
+    logoUrl: "/logos/ibps-clerk.svg",
+    eligibility: [
+      "Bachelor's degree in any discipline from a recognised university or an equivalent qualification.",
+      "Age limit is 20 to 28 years; age relaxation applies to reserved categories as per rules.",
+      "The candidate must have a valid degree on the cut-off date set by IBPS.",
+      "Basic computer knowledge is expected for the online test and the clerical role.",
+    ],
+    subjects: bankClerkSubjects(),
+    pattern: bankClerkPattern("IBPS Clerk"),
+    syllabus: bankClerkSyllabus("IBPS Clerk"),
+    cutoff: {
+      paper: "Prelims",
+      maxMarks: 100,
+      base: { UR: 62, OBC: 58, SC: 53, ST: 48 },
+      trend: 0.7,
+    },
+    strategy: [
+      "Focus on speed first: solve 30 easy Quant and Reasoning questions in 30 minutes.",
+      "Revise high-frequency English grammar rules and 15 new words daily.",
+      "Read a monthly banking awareness capsule twice a month.",
+      "Take two Prelims mocks every week and review all skipped questions.",
+      "Keep the last two weeks for full-length Mains mocks and computer basics.",
+    ],
+    mistakes: [
+      "Practising only hard questions instead of building speed on easy ones.",
+      "Leaving General and Financial Awareness for the final week.",
+      "Not reading the sectional time limits carefully.",
+      "Spending too much time on one puzzle set.",
+      "Skipping the Mains-level Computer Aptitude practice.",
+    ],
+  },
+  {
+    id: 8,
+    name: "SBI Clerk",
+    shortName: "SBI Clerk",
+    slug: "sbi-clerk",
+    category: "Banking",
+    nextExamDate: "2027-11-20",
+    difficulty: "Moderate",
+    avgApplicants: 1500000,
+    conductingBody: "State Bank of India (SBI)",
+    description:
+      "SBI Clerk recruits Junior Associates (Customer Support and Sales) in State Bank of India. The exam has a Prelims and a Mains stage, and the final selection is based on the Mains score. It offers job security and a clear career path in India's largest public sector bank.",
+    logoUrl: "/logos/sbi-clerk.svg",
+    eligibility: [
+      "Graduate in any discipline from a recognised university or an equivalent qualification.",
+      "Age limit is 20 to 28 years; relaxation is available for reserved categories.",
+      "Final-year graduates can apply if they complete graduation by the date set by SBI.",
+      "Candidates should know the local language of the state or circle they apply for.",
+    ],
+    subjects: bankClerkSubjects(),
+    pattern: bankClerkPattern("SBI Clerk"),
+    syllabus: bankClerkSyllabus("SBI Clerk"),
+    cutoff: {
+      paper: "Prelims",
+      maxMarks: 100,
+      base: { UR: 64, OBC: 60, SC: 55, ST: 50 },
+      trend: 0.8,
+    },
+    strategy: [
+      "Start with basic arithmetic and simplification, then move to DI and puzzles.",
+      "Read one short editorial daily and collect 10 words for English and awareness.",
+      "Practise one full Prelims mock every three days and analyse it in detail.",
+      "Follow a single monthly current affairs source for Mains.",
+      "Use the last month for Mains mocks and a complete revision of formulas.",
+    ],
+    mistakes: [
+      "Stopping preparation after the Prelims result and losing Mains momentum.",
+      "Not learning the local language if it is a requirement for the post.",
+      "Ignoring the high-weight General Awareness section in Mains.",
+      "Over-attempting questions in Prelims and hurting accuracy.",
+      "Not revising mistakes from mock tests.",
+    ],
+  },
+];

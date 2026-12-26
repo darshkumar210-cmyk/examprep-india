@@ -1,0 +1,68 @@
+import type { MetadataRoute } from "next";
+import { examData, findQuizSubject } from "@/lib/data/exams";
+import { SITE_URL } from "@/lib/metadata";
+import { getAllExams, getArticles, getPyqs } from "@/lib/queries";
+import { slugify } from "@/lib/utils";
+
+export const revalidate = 3600;
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+  const entries: MetadataRoute.Sitemap = [];
+  const add = (
+    path: string,
+    priority = 0.5,
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly",
+    lastModified: Date | string = now,
+  ) => {
+    entries.push({ url: `${SITE_URL}${path}`, lastModified, changeFrequency, priority });
+  };
+
+  add("", 1.0, "daily");
+  add("/exams", 0.9);
+  add("/compare", 0.8, "monthly");
+  add("/syllabus", 0.7);
+  add("/study-plan", 0.7);
+  add("/pyqs", 0.8);
+  add("/books", 0.7);
+  add("/mock-tests", 0.7);
+  add("/cutoffs", 0.7);
+  add("/quizzes", 0.8);
+  add("/blog", 0.8, "daily");
+  add("/about", 0.4, "monthly");
+  add("/contact", 0.4, "yearly");
+  add("/privacy-policy", 0.2, "yearly");
+  add("/terms-of-service", 0.2, "yearly");
+
+  const dbExams = getAllExams();
+  const dbExamBySlug = new Map(dbExams.map((exam) => [exam.slug, exam]));
+
+  for (const exam of examData) {
+    const base = `/exams/${exam.slug}`;
+    add(base, 0.9);
+    for (const section of ["syllabus", "study-plan", "pyqs", "books", "mock-tests", "cutoffs", "quizzes"]) {
+      add(`${base}/${section}`, 0.7);
+    }
+
+    const dbExam = dbExamBySlug.get(exam.slug);
+    if (dbExam) {
+      const combos = new Set<string>();
+      for (const pyq of getPyqs({ examId: dbExam.id })) {
+        combos.add(`${slugify(pyq.subject)}-${pyq.year}`);
+      }
+      for (const combo of combos) add(`${base}/pyqs/${combo}`, 0.5, "monthly");
+    }
+
+    for (const subject of exam.subjects) {
+      if (findQuizSubject(exam, subject.slug)) {
+        add(`/quizzes/${exam.slug}/${subject.slug}`, 0.5, "monthly");
+      }
+    }
+  }
+
+  for (const article of getArticles()) {
+    add(`/blog/${article.slug}`, article.exam_ids.length === 1 ? 0.7 : 0.8, "monthly", article.published_date);
+  }
+
+  return entries;
+}
