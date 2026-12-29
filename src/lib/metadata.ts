@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "ExamPrep India";
+export const SITE_NAME = "Exam Prep India";
 export const SITE_TAGLINE = "One site. Every exam. Free.";
 export const SITE_DESCRIPTION =
   "Free preparation for 18 Indian competitive exams: syllabus, study plans, previous year questions, book lists, mock tests, cutoffs, quizzes and expert guides.";

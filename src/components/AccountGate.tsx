@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
 import { ACCOUNT_EVENT, getSession, type Account } from "@/lib/account";
 import { AuthForm } from "./AuthForm";
 
 /**
- * Full-screen name setup shown first when this browser has no account.
+ * Full-screen name setup shown on exam pages when this browser has no account.
+ * The home page stays open first. After the name is set, exam pages open.
  * It appears after hydration, so search engines still read the full page.
  */
 export function AccountGate() {
+  const pathname = usePathname();
   const [hydrated, setHydrated] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
 
@@ -28,7 +31,8 @@ export function AccountGate() {
     };
   }, []);
 
-  const open = hydrated && !account;
+  const isExamPage = pathname === "/exams" || pathname.startsWith("/exams/");
+  const open = hydrated && !account && isExamPage;
 
   useEffect(() => {
     if (!open) return;
@@ -59,7 +63,7 @@ export function AccountGate() {
               Welcome to ExamPrep India
             </p>
             <h1 id="account-gate-title" className="mt-0.5 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Enter your name to start
+              Enter your name to open exam pages
             </h1>
           </div>
         </div>
