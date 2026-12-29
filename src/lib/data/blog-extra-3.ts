@@ -5,9 +5,9 @@ export const blogBookReviewArticles: BlogSeed[] = [
     title: "5 Books Under ₹500 That Give Maximum Value",
     slug: "five-books-under-500",
     category: "Book Reviews",
-    author: "Sneha Kapoor",
+    author: "Admin",
     publishedDate: "2026-11-28",
-    views: 3260,
+    views: 0,
     examSlugs: ["ssc-cgl", "ssc-chsl", "ssc-mts", "ibps-clerk", "upsc-cds", "upsc-civil-services"],
     content: `Books are the easiest place to waste money in exam preparation. Every new edition looks essential, every topper recommends a different title, and before long you own ten books that you have not finished. The truth is that a small number of well-chosen books can cover most of the syllabus.
 

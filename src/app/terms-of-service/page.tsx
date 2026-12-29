@@ -27,7 +27,7 @@ export default function TermsOfServicePage() {
           <div className={`${cardClass} mx-auto max-w-4xl p-5 sm:p-8 lg:p-10`}>
             <div className="article-body">
               <p>
-                <strong>Last updated:</strong> 26 December 2026
+                <strong>Last updated:</strong> 29 December 2026
               </p>
 
               <h2>1. Acceptance of these terms</h2>
@@ -55,12 +55,15 @@ export default function TermsOfServicePage() {
                 any decision. Do not rely only on this site for deadlines or legal eligibility.
               </p>
 
-              <h2>4. No account needed</h2>
+              <h2>4. Your account</h2>
               <p>
-                ExamPrep India does not offer or require user accounts. Saved articles, saved questions and quiz scores
-                are stored only in your own browser using local storage, and they stay on your device. You can clear
-                them at any time from your browser settings or from the saved library page. Do not use a shared or
-                public device if you do not want another person to see your saved items.
+                You can create a free account with your name, email and a password. The account, your session, saved
+                articles, saved questions and quiz scores are stored only in your own browser using local storage. We do
+                not store your account on our servers, so the account works only on the browser and device where you
+                created it. You can sign out or clear the data at any time from your browser settings or from the saved
+                library page. Do not create an account on a shared or public device if you do not want another person to
+                see your details or saved items. Keep your password private; you are responsible for activity under your
+                account on that device.
               </p>
 
               <h2>5. Acceptable use</h2>

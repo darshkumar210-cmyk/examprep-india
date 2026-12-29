@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, GraduationCap, Menu, X } from "lucide-react";
+import { Bookmark, GraduationCap, LogOut, Menu, User, X } from "lucide-react";
+import { ACCOUNT_EVENT, getInitials, getSession, signOut, type Account } from "@/lib/account";
 import { btnPrimary } from "@/lib/ui";
 import { SearchBox } from "./SearchBox";
 import { ThemeToggle } from "./ThemeToggle";
@@ -41,10 +42,22 @@ function isActive(pathname: string, href: string): boolean {
 export function HeaderClient() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const sync = () => setAccount(getSession());
+    sync();
+    window.addEventListener(ACCOUNT_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(ACCOUNT_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 dark:border-white/[0.06] dark:bg-[#070b16]/80 dark:supports-[backdrop-filter]:bg-[#070b16]/70">
@@ -88,6 +101,42 @@ export function HeaderClient() {
             <SearchBox />
           </div>
           <ThemeToggle />
+          {account ? (
+            <div className="flex items-center gap-1.5">
+              <span
+                title={`${account.name} · ${account.email}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 py-1.5 pl-1.5 pr-2.5 text-sm font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200"
+              >
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-[11px] font-bold text-white">
+                  {getInitials(account.name)}
+                </span>
+                <span className="hidden max-w-24 truncate lg:inline">{account.name.split(" ")[0]}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => signOut()}
+                aria-label="Sign out"
+                title="Sign out"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-700"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              aria-label="Create account or sign in"
+              title="Create account or sign in"
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-sm font-semibold transition ${
+                isActive(pathname, "/login")
+                  ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-700"
+              }`}
+            >
+              <User className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden lg:inline">Sign in</span>
+            </Link>
+          )}
           <Link
             href="/bookmarks"
             aria-label="Saved library"

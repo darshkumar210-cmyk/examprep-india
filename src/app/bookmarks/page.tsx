@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: "Saved Library – Saved Articles, PYQs and Quiz Scores",
     description:
-      "Your personal ExamPrep India library: saved preparation articles, saved previous year questions with answers, and your quiz score history. Stored in your browser, no login needed.",
+      "Your personal ExamPrep India library: saved preparation articles, saved previous year questions with answers, and your quiz score history. Stored in your browser with your account.",
     path: "/bookmarks",
   }),
   robots: { index: false, follow: true },
@@ -49,7 +49,7 @@ export default function BookmarksPage() {
         breadcrumbs={[{ label: "Saved Library" }]}
         eyebrow="Your space"
         title="Saved library"
-        description="Articles you saved, questions to revise and your quiz scores. Everything is stored in this browser, with no account and no password."
+        description="Articles you saved, questions to revise and your quiz scores. Everything is stored in this browser with your account."
       >
         <Link href="/quizzes" className={btnSecondary}>
           <BookOpen className="h-4 w-4" aria-hidden="true" />

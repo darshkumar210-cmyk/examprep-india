@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
+import { AccountGate } from "@/components/AccountGate";
 import { HeaderClient } from "@/components/HeaderClient";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/metadata";
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   authors: [{ name: "ExamPrep India" }],
   creator: "ExamPrep India",
   publisher: "ExamPrep India",
-  alternates: { canonical: SITE_URL },
+  category: "education",
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to main content
         </a>
         <HeaderClient />
+        <AccountGate />
         <main id="main-content" className="flex-1">
           {children}
         </main>

@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
           <div className={`${cardClass} mx-auto max-w-4xl p-5 sm:p-8 lg:p-10`}>
             <div className="article-body">
               <p>
-                <strong>Last updated:</strong> 26 December 2026
+                <strong>Last updated:</strong> 29 December 2026
               </p>
 
               <h2>1. Who we are</h2>
@@ -39,10 +39,12 @@ export default function PrivacyPolicyPage() {
 
               <h2>2. Information we collect</h2>
               <p>
-                You do not need an account to use ExamPrep India. We collect only the information you give us or that is
-                needed to run the site:
+                You can read ExamPrep India without sharing personal details. If you create an account, your account
+                details stay in your browser. We collect only the information you give us or that is needed to run the
+                site:
               </p>
               <ul>
+                <li><strong>Account details:</strong> the name, email address and password hash you enter when you create an account are stored only in your browser’s local storage. They are not sent to or stored on our servers. Your session stays in the same browser until you sign out or clear browser data.</li>
                 <li><strong>Saved items and quiz scores:</strong> articles you save, questions you save and your quiz scores are stored only in your browser’s local storage. They are not sent to or stored on our servers.</li>
                 <li><strong>Messages you send:</strong> your name, email address and message when you use the contact form.</li>
                 <li><strong>Newsletter subscriptions:</strong> your email address if you choose to subscribe, and the date of subscription.</li>
@@ -64,7 +66,7 @@ export default function PrivacyPolicyPage() {
 
               <h2>4. Cookies and local storage</h2>
               <ul>
-                <li><strong>Saved library:</strong> the articles and questions you save and your quiz scores are kept in your browser’s local storage, so you can find them later.</li>
+                <li><strong>Account and saved library:</strong> your account details, sign-in session, saved articles, saved questions and quiz scores are kept in your browser’s local storage, so you can find them later.</li>
                 <li><strong>Theme preference:</strong> a value saved in your browser’s local storage so the site remembers whether you chose light or dark mode.</li>
                 <li><strong>No advertising cookies:</strong> we do not use advertising or cross-site tracking cookies.</li>
               </ul>

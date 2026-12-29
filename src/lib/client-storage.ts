@@ -1,4 +1,4 @@
-/** Browser-only helpers for saved articles, saved questions and quiz scores. No account is needed. */
+/** Browser-only helpers for saved articles, saved questions and quiz scores. Create a free account to keep your progress. */
 
 export const SAVED_KEY = "ep-saved-v1";
 export const QUIZ_HISTORY_KEY = "ep-quiz-history-v1";

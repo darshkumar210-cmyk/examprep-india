@@ -141,8 +141,7 @@ export function SavedLibrary({
       </dl>
 
       <p className="rounded-2xl border border-slate-200/80 bg-white/70 px-4 py-3 text-sm leading-relaxed text-slate-600 dark:border-white/[0.08] dark:bg-slate-900/60 dark:text-slate-400">
-        Your saved items are stored safely in this browser only. No account is needed. Clearing your browser data
-        clears this list.
+        Your saved items are stored in this browser with your account. Clearing your browser data clears this list.
       </p>
 
       <section aria-labelledby="saved-articles">

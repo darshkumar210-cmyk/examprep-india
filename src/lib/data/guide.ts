@@ -109,4 +109,3 @@ Use the free resources on ExamPrep India: [previous year questions](/exams/${exa
 `;
 }
 
-export const guideAuthors = ["Ananya Sharma", "Rohan Mehta", "Priya Nair", "Arjun Verma", "Sneha Kapoor", "Vikram Desai"];

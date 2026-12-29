@@ -28,7 +28,7 @@ import {
   formatApplicants,
 } from "@/lib/data/exams";
 import { pageMetadata, SITE_DESCRIPTION } from "@/lib/metadata";
-import { getAllExams, getArticles, getFeaturedArticles, getSiteStats } from "@/lib/queries";
+import { getAllExams, getFeaturedArticles, getSiteStats } from "@/lib/queries";
 import { badgeClass, btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 import { daysUntil, formatDate, isNewNotification } from "@/lib/utils";
 
@@ -100,12 +100,6 @@ export default async function HomePage({
   const selectedConfig = examConfigById(selectedExam.id) ?? requestedConfig ?? examData[0];
 
   const featured = getFeaturedArticles(6);
-  const weeklyAll = getArticles({ category: "Weekly" });
-  const weeklyForExam = weeklyAll.filter((article) => article.exam_ids.includes(selectedExam.id));
-  const weekly = [
-    ...weeklyForExam,
-    ...weeklyAll.filter((article) => !article.exam_ids.includes(selectedExam.id)),
-  ].slice(0, 3);
   const popular = [...allExams].sort((a, b) => b.avg_applicants - a.avg_applicants).slice(0, 6);
   const stats = getSiteStats();
   const examOptions = examData.map((exam) => ({ slug: exam.slug, name: exam.name }));
@@ -141,8 +135,8 @@ export default async function HomePage({
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
               One site. Every exam. Free. Get the full syllabus, previous year questions, a week-by-week study plan,
-              book lists, mock test comparisons and subject quizzes for {selectedConfig.shortName}. No account, no
-              paywall.
+              book lists, mock test comparisons and subject quizzes for {selectedConfig.shortName}. Create a free
+              account and start today. No paywall.
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -185,7 +179,7 @@ export default async function HomePage({
               </Link>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                No login needed
+                Free account in seconds
               </span>
             </div>
 
@@ -343,43 +337,6 @@ export default async function HomePage({
         </div>
       </section>
 
-      {weekly.length > 0 && (
-        <section className="border-y border-slate-200/70 bg-white/60 py-12 sm:py-16 dark:border-white/[0.06] dark:bg-white/[0.02]">
-          <div className="wrap">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-2xl">
-                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-300">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-500" />
-                  </span>
-                  Fresh every Monday
-                </p>
-                <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-                  A new weekly planner for every exam
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-                  Every Monday, ExamPrep India publishes a fresh weekly article for each of the 18 exams: one focus, a
-                  seven-day plan and practice targets. New posts go live automatically.
-                </p>
-              </div>
-              <Link
-                href="/blog?category=Weekly"
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300"
-              >
-                Browse weekly articles
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {weekly.map((article) => (
-                <ArticleCard key={article.id} article={article} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       <section className="py-12 sm:py-16">
         <div className="wrap">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -415,7 +372,7 @@ export default async function HomePage({
                 Featured articles
               </h2>
               <p className="mt-2 text-base leading-relaxed text-slate-600 dark:text-slate-400">
-                Practical strategy, revision tips, exam news and honest book reviews from our editors.
+                Practical strategy, revision tips, exam news and honest book reviews from the ExamPrep India editorial desk.
               </p>
             </div>
             <Link

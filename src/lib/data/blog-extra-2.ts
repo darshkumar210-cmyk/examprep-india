@@ -5,9 +5,9 @@ export const blogNewsAnalysisArticles: BlogSeed[] = [
     title: "Exam Calendar 2027: Key Dates Every Aspirant Should Track",
     slug: "exam-calendar-2027-key-dates",
     category: "News",
-    author: "Priya Nair",
+    author: "Admin",
     publishedDate: "2026-12-22",
-    views: 9530,
+    views: 0,
     examSlugs: ["jee-main", "neet-ug", "upsc-civil-services", "ssc-cgl", "ibps-po", "cat", "gate", "clat", "cuet-ug"],
     content: `A competitive exam journey needs more than a syllabus. You need a calendar. Application windows, admit card dates, exam days and result announcements decide how much time you have for revision. If you track dates only on social media, you will miss something important.
 
@@ -101,9 +101,9 @@ Finally, accept that dates can change. Keep an eye on official websites and trus
     title: "SSC CGL vs IBPS PO: Which Exam Should You Target First?",
     slug: "ssc-cgl-vs-ibps-po",
     category: "Analysis",
-    author: "Arjun Verma",
+    author: "Admin",
     publishedDate: "2026-12-05",
-    views: 4880,
+    views: 0,
     examSlugs: ["ssc-cgl", "ibps-po"],
     content: `SSC CGL and IBPS PO are two of the most popular graduate-level exams in India. Both offer stable government or public sector jobs. Both attract lakhs of applicants. Both have a similar syllabus in Quantitative Aptitude, Reasoning and English. So many students ask the same question: which one should I target first?
 

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!subject) return { title: "Quiz not found" };
   return pageMetadata({
     title: `${context.config.shortName} ${subject.name} Quiz – 10 Questions with Answers`,
-    description: `Take a free ${context.exam.name} ${subject.name} quiz. Answer 10 questions, submit and see your score, correct answers and clear explanations. No account needed.`,
+    description: `Take a free ${context.exam.name} ${subject.name} quiz. Answer 10 questions, submit and see your score, correct answers and clear explanations. Create a free account to track your scores.`,
     path: `/quizzes/${context.exam.slug}/${subject.slug}`,
     keywords: [
       `${context.exam.name} ${subject.name} quiz`,
@@ -114,7 +114,7 @@ export default async function QuizPlayerPage({ params }: Props) {
                   <li>4. Retake the quiz after a few days and try to beat your best score.</li>
                 </ol>
                 <p className="mt-3 rounded-xl bg-indigo-50 px-3 py-2.5 text-xs leading-relaxed text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200">
-                  No login is needed. Your score history is saved in this browser and shown in your{" "}
+                  Create a free account to save your progress. Your score history is saved in this browser and shown in your{" "}
                   <Link href="/bookmarks#quiz-history" className="font-semibold underline underline-offset-2">
                     saved library
                   </Link>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, Instagram, Linkedin, Send, Twitter, Youtube } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { examData } from "@/lib/data/exams";
 
 const quickLinks = [
@@ -24,14 +24,6 @@ const resourceLinks = [
   { href: "/terms-of-service", label: "Terms of Service" },
 ];
 
-const socialLinks = [
-  { href: "https://www.youtube.com/", label: "ExamPrep India on YouTube", icon: Youtube },
-  { href: "https://www.instagram.com/", label: "ExamPrep India on Instagram", icon: Instagram },
-  { href: "https://x.com/", label: "ExamPrep India on X", icon: Twitter },
-  { href: "https://t.me/", label: "ExamPrep India on Telegram", icon: Send },
-  { href: "https://www.linkedin.com/", label: "ExamPrep India on LinkedIn", icon: Linkedin },
-];
-
 export function Footer() {
   return (
     <footer className="border-t border-slate-200/70 bg-white/80 dark:border-white/[0.06] dark:bg-[#060913]">
@@ -51,25 +43,8 @@ export function Footer() {
             </p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Free, clear and exam-focused preparation for Indian students. Syllabus, PYQs, study plans, books, mock
-              tests, cutoffs and quizzes in one place. No account needed.
+              tests, cutoffs and quizzes in one place. Create a free account to save your progress.
             </p>
-            <div className="mt-5 flex items-center gap-2">
-              {socialLinks.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={item.label}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-700 dark:hover:text-indigo-300"
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                );
-              })}
-            </div>
           </div>
 
           <div className="lg:col-span-4">

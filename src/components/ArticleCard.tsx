@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Eye } from "lucide-react";
+import { Clock } from "lucide-react";
 import type { ArticleRow } from "@/lib/types";
 import { countWords, getExcerpt } from "@/lib/markdown";
 import { formatDate } from "@/lib/utils";
@@ -30,9 +30,8 @@ export function ArticleCard({ article, headingLevel = 3 }: { article: ArticleRow
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
           {readMinutes} min read
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          {article.views.toLocaleString("en-IN")} views
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          By {article.author}
         </span>
       </div>
     </article>

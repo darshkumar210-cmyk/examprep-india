@@ -13,7 +13,6 @@ import type {
 import { getExcerpt } from "./markdown";
 import { slugify } from "./utils";
 import { FEATURED_ARTICLE_SLUGS } from "./data/articles";
-import { getWeeklyArticleById, getWeeklyArticles, getWeeklyArticleBySlug } from "./weekly";
 
 type DbParam = string | number | null;
 
@@ -56,12 +55,8 @@ function getDatabaseArticles(): ArticleRow[] {
   return all<RawArticle>("SELECT * FROM articles ORDER BY published_date DESC, id DESC").map(mapArticle);
 }
 
-/** Database articles plus the automatic weekly article for each exam. */
 export function getArticles(options?: { category?: string | null; examId?: number; limit?: number }): ArticleRow[] {
-  const rows = [...getDatabaseArticles(), ...getWeeklyArticles()].sort(
-    (a, b) => b.published_date.localeCompare(a.published_date) || b.id - a.id,
-  );
-  let result = rows;
+  let result = getDatabaseArticles();
   if (options?.category && options.category !== "All") {
     result = result.filter((article) => article.category === options.category);
   }
@@ -74,11 +69,10 @@ export function getArticles(options?: { category?: string | null; examId?: numbe
 
 export function getArticleBySlug(slug: string): ArticleRow | null {
   const row = one<RawArticle>("SELECT * FROM articles WHERE slug = ?", slug);
-  return row ? mapArticle(row) : getWeeklyArticleBySlug(slug);
+  return row ? mapArticle(row) : null;
 }
 
 export function getArticleById(id: number): ArticleRow | null {
-  if (id >= 9_000_000) return getWeeklyArticleById(id);
   const row = one<RawArticle>("SELECT * FROM articles WHERE id = ?", id);
   return row ? mapArticle(row) : null;
 }
@@ -355,12 +349,7 @@ export function searchSite(rawQuery: string): SearchResults {
     pattern,
   ).map(mapArticle);
 
-  const needle = query.toLowerCase();
-  const weeklyRows = getWeeklyArticles()
-    .filter((article) => article.title.toLowerCase().includes(needle) || article.content.toLowerCase().includes(needle))
-    .slice(0, 5);
-
-  const articles: SearchArticleResult[] = [...weeklyRows, ...articleRows]
+  const articles: SearchArticleResult[] = articleRows
     .sort((a, b) => b.published_date.localeCompare(a.published_date))
     .slice(0, 5)
     .map((article) => ({
@@ -441,7 +430,7 @@ export function getSiteStats(): SiteStats {
   const count = (table: string): number => one<{ count: number }>(`SELECT COUNT(*) AS count FROM ${table}`)?.count ?? 0;
   return {
     exams: count("exams"),
-    articles: count("articles") + getWeeklyArticles().length,
+    articles: count("articles"),
     pyqs: count("pyqs"),
     quizzes: count("quizzes"),
     quizQuestions: count("quiz_questions"),

@@ -1,7 +1,7 @@
 export interface BlogSeed {
   title: string;
   slug: string;
-  category: "Strategy" | "Tips" | "News" | "Analysis" | "Book Reviews" | "Weekly";
+  category: "Strategy" | "Tips" | "News" | "Analysis" | "Book Reviews";
   author: string;
   publishedDate: string;
   views: number;
@@ -9,7 +9,4 @@ export interface BlogSeed {
   content: string;
 }
 
-export const BLOG_CATEGORIES = ["Strategy", "Tips", "News", "Analysis", "Book Reviews", "Weekly"] as const;
-
-/** Category used for the automatic weekly article that is published for each exam. */
-export const WEEKLY_CATEGORY = "Weekly" as const;
+export const BLOG_CATEGORIES = ["Strategy", "Tips", "News", "Analysis", "Book Reviews"] as const;

@@ -66,7 +66,7 @@ export function QuizzesView({
       <PageHeader
         breadcrumbs={examCrumbs(exam, { label: "Quizzes" })}
         title={`${exam.name} Quizzes 2027 – Free Subject-wise MCQ Tests`}
-        description={`Choose a subject and take a 10-question ${exam.short_name} quiz. Submit to see your score, the correct answers and a clear explanation for every question. No account needed.`}
+        description={`Choose a subject and take a 10-question ${exam.short_name} quiz. Submit to see your score, the correct answers and a clear explanation for every question. Create a free account to continue.`}
       >
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <span className="hidden text-xs font-semibold uppercase tracking-wider text-slate-500 sm:inline dark:text-slate-400">
@@ -93,8 +93,8 @@ export function QuizzesView({
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {items.length} subject quiz{items.length === 1 ? "" : "zes"} for {config.shortName}. Each quiz has 10
-              questions, no negative marking, and an explanation after you submit. Start right away: no login is needed,
-              and your scores stay in this browser.
+              questions, no negative marking, and an explanation after you submit. Start right away and your scores
+              stay in this browser.
             </p>
           </div>
 

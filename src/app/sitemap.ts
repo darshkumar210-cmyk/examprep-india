@@ -18,17 +18,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entries.push({ url: `${SITE_URL}${path}`, lastModified, changeFrequency, priority });
   };
 
+  // Main tabs and key pages.
   add("", 1.0, "daily");
   add("/exams", 0.9);
-  add("/compare", 0.8, "monthly");
-  add("/syllabus", 0.7);
-  add("/study-plan", 0.7);
+  add("/blog", 0.8, "daily");
   add("/pyqs", 0.8);
+  add("/quizzes", 0.8);
   add("/books", 0.7);
   add("/mock-tests", 0.7);
   add("/cutoffs", 0.7);
-  add("/quizzes", 0.8);
-  add("/blog", 0.8, "daily");
+  add("/syllabus", 0.7);
+  add("/study-plan", 0.7);
+  add("/compare", 0.6, "monthly");
   add("/about", 0.4, "monthly");
   add("/contact", 0.4, "yearly");
   add("/privacy-policy", 0.2, "yearly");

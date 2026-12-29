@@ -21,7 +21,6 @@ export const categoryStyles: Record<string, string> = {
   News: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
   Analysis: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
   "Book Reviews": "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
-  Weekly: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
 };
 
 export function categoryClass(category: string): string {

@@ -1,5 +1,5 @@
 import { examData } from "./exams";
-import { buildGuideContent, guideAuthors } from "./guide";
+import { buildGuideContent } from "./guide";
 import { blogStrategyArticles } from "./blog-extra-1";
 import { blogNewsAnalysisArticles } from "./blog-extra-2";
 import { blogBookReviewArticles } from "./blog-extra-3";
@@ -36,9 +36,9 @@ export function buildArticleSeeds(): ArticleSeed[] {
     slug: article.slug,
     content: article.content,
     category: article.category,
-    author: article.author,
+    author: "Admin",
     publishedDate: article.publishedDate,
-    views: article.views,
+    views: 0,
     examSlugs: article.examSlugs,
   }));
 
@@ -49,9 +49,9 @@ export function buildArticleSeeds(): ArticleSeed[] {
       slug: `${exam.slug}-2027-preparation-guide`,
       content: buildGuideContent(exam),
       category: "Strategy",
-      author: guideAuthors[index % guideAuthors.length],
+      author: "Admin",
       publishedDate: published,
-      views: 1600 + ((index * 7) % 9) * 430,
+      views: 0,
       examSlugs: [exam.slug],
     };
   });

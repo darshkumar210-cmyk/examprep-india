@@ -10,7 +10,7 @@ import { getArticles } from "@/lib/queries";
 import { btnSecondary, cardClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Blog – Exam Strategy, Tips, News, Analysis, Weekly Plans & Book Reviews",
+  title: "Blog – Exam Strategy, Tips, News, Analysis & Book Reviews",
   description:
     "Read practical exam preparation articles for Indian students: study strategies, revision tips, exam news, exam comparisons and honest book reviews for SSC, banking, defence, NEET, JEE, CAT, CLAT, CUET, GATE and UPSC.",
   path: "/blog",
@@ -52,7 +52,7 @@ export default async function BlogPage({
         breadcrumbs={[{ label: "Blog" }]}
         eyebrow="ExamPrep India Blog"
         title="Exam preparation blog"
-        description="Strategy, tips, exam news, analysis, honest book reviews and a fresh weekly planner for every exam. Every article is written to help you study better in less time, not to add to the noise."
+        description="Strategy, tips, exam news, analysis and honest book reviews. Every article is written by the ExamPrep India editorial desk to help you study better in less time, not to add to the noise."
       />
 
       <section className="py-8 sm:py-10 lg:py-12">

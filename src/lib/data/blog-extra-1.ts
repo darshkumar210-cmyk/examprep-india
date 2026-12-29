@@ -5,9 +5,9 @@ export const blogStrategyArticles: BlogSeed[] = [
     title: "How to Build a 6-Month Study Routine That Actually Works",
     slug: "six-month-study-routine",
     category: "Strategy",
-    author: "Ananya Sharma",
+    author: "Admin",
     publishedDate: "2026-12-18",
-    views: 8420,
+    views: 0,
     examSlugs: ["ssc-cgl", "ibps-po", "neet-ug", "upsc-civil-services"],
     content: `A six-month plan sounds comfortable until you open the calendar. Most aspirants begin with a colourful timetable, finish it for four days and then lose the habit when college work, family duties or a low mock score gets in the way. The problem is rarely a lack of effort. The problem is that the routine was built for an ideal week, not for a real one.
 
@@ -74,9 +74,9 @@ A six-month study routine is not about doing more. It is about doing the right w
     title: "7 Revision Habits of Toppers (That You Can Copy Today)",
     slug: "seven-revision-habits-of-toppers",
     category: "Tips",
-    author: "Rohan Mehta",
+    author: "Admin",
     publishedDate: "2026-12-10",
-    views: 6120,
+    views: 0,
     examSlugs: ["ssc-chsl", "rbi-grade-b", "neet-ug", "jee-main", "upsc-civil-services"],
     content: `Every aspirant knows that revision matters. Very few revise in a way that actually improves their score. Reading the same chapter again feels familiar, so we call it revision. But familiarity is not memory. On exam day, you need to recall facts, apply formulas and recognise traps without looking at your notes.
 

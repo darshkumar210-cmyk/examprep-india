@@ -7,6 +7,7 @@ import { getSiteStats } from "@/lib/queries";
 import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 import { getInitials } from "@/lib/utils";
 
+
 export const metadata: Metadata = pageMetadata({
   title: "About ExamPrep India – Free Preparation for Every Exam",
   description:
@@ -15,14 +16,6 @@ export const metadata: Metadata = pageMetadata({
   keywords: ["about ExamPrep India", "free exam preparation India", "exam preparation website"],
 });
 
-const team = [
-  { name: "Ananya Sharma", role: "Founder & Editor-in-Chief", bio: "Former test-prep faculty. Leads the exam calendar, editorial standards and student-first design." },
-  { name: "Rohan Mehta", role: "Strategy Editor", bio: "Builds weekly study plans and revision frameworks for SSC, banking and civil services aspirants." },
-  { name: "Priya Nair", role: "News & Exam Calendar Desk", bio: "Tracks notifications, application windows and schedule changes across 18 exams." },
-  { name: "Arjun Verma", role: "Exam Analysis", bio: "Writes exam comparisons, pattern breakdowns and cutoff trend analyses." },
-  { name: "Sneha Kapoor", role: "Book Reviews", bio: "Reviews books and resources for value, accuracy and exam fit." },
-  { name: "Vikram Desai", role: "Product & Engineering", bio: "Keeps the site fast, accessible and free on every screen size." },
-];
 
 export default function AboutPage() {
   const stats = getSiteStats();
@@ -74,8 +67,8 @@ export default function AboutPage() {
                   <li><strong>Study plans:</strong> 6-month and 3-month weekly plans with a downloadable PDF for every exam.</li>
                   <li><strong>Practice:</strong> previous year style questions with answers and explanations, plus 10-question subject quizzes.</li>
                   <li><strong>Guidance:</strong> book lists with prices and ratings, mock test comparisons and cutoff snapshots.</li>
-                  <li><strong>Blog:</strong> strategy, tips, exam news, analysis, book reviews and a new weekly planner for every exam.</li>
-                  <li><strong>Saved library:</strong> save articles and questions, and keep your quiz scores in one place. Everything is stored in your browser, so no account is needed.</li>
+                  <li><strong>Blog:</strong> strategy, tips, exam news, analysis and book reviews written by our Admin editorial desk.</li>
+                  <li><strong>Saved library:</strong> create a free account and save articles and questions, and keep your quiz scores in one place. Your account and saved items stay in your browser.</li>
                 </ul>
 
                 <h2>How we build our content</h2>
@@ -87,28 +80,24 @@ export default function AboutPage() {
                   <li><strong>Corrections welcome:</strong> if you find a mistake, send us the page link through the contact form and we will fix it.</li>
                 </ul>
 
-                <h2>Our team</h2>
+                <h2>Our editorial desk</h2>
                 <p>
-                  ExamPrep India is run by a small team of editors, analysts and engineers who have taught, written about
-                  or appeared for these exams. Meet the people behind the site.
+                  ExamPrep India publishes its guides and articles under one editorial name, Admin. We do not use
+                  invented writer names, and we do not show invented read counts. Every article is prepared from the
+                  official syllabus, exam pattern and exam calendar, and is reviewed before it is published.
                 </p>
               </div>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                {team.map((member) => (
-                  <div key={member.name} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-                    <div className="flex items-center gap-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-sm font-bold text-white">
-                        {getInitials(member.name)}
-                      </span>
-                      <div>
-                        <h3 className="text-base font-semibold text-slate-900 dark:text-white">{member.name}</h3>
-                        <p className="text-xs font-medium text-blue-700 dark:text-blue-300">{member.role}</p>
-                      </div>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{member.bio}</p>
+              <div className="mt-5">
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                    {getInitials("Admin")}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">Admin</h3>
+                    <p className="text-xs font-medium text-blue-700 dark:text-blue-300">Editorial desk · ExamPrep India</p>
                   </div>
-                ))}
+                </div>
               </div>
 
               <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/70 dark:bg-amber-950/30">

@@ -7,7 +7,6 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
-  Eye,
 } from "lucide-react";
 import { ArticleCard } from "@/components/ArticleCard";
 import { BookmarkButton } from "@/components/BookmarkButton";
@@ -21,9 +20,6 @@ import { badgeClass, btnPrimary, btnSecondary, cardClass, categoryClass } from "
 import { formatDate, getInitials } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
-
-// Weekly articles are generated from the current date, so refresh the cache every hour.
-export const revalidate = 3600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -72,7 +68,7 @@ export default async function BlogArticlePage({ params }: Props) {
     image: [`${SITE_URL}/og`],
     datePublished: article.published_date,
     dateModified: article.published_date,
-    author: { "@type": "Person", name: article.author },
+    author: { "@type": "Organization", name: article.author, url: SITE_URL },
     publisher: {
       "@type": "Organization",
       name: "ExamPrep India",
@@ -108,11 +104,6 @@ export default async function BlogArticlePage({ params }: Props) {
                 )}
               </div>
 
-              {article.category === "Weekly" && (
-                <span className={`${badgeClass} bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300`}>
-                  New this week
-                </span>
-              )}
               <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.7rem] dark:text-white">
                 {article.title}
               </h1>
@@ -133,10 +124,6 @@ export default async function BlogArticlePage({ params }: Props) {
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-4 w-4" aria-hidden="true" />
                     {readMinutes} min read
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Eye className="h-4 w-4" aria-hidden="true" />
-                    {article.views.toLocaleString("en-IN")} views
                   </span>
                 </div>
                 <BookmarkButton articleId={article.id} />
