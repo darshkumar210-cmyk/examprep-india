@@ -2,43 +2,28 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
-import { signIn, signUp, type Account } from "@/lib/account";
+import { User } from "lucide-react";
+import { enterAccount, type Account } from "@/lib/account";
 import { btnPrimary, inputClass, labelClass } from "@/lib/ui";
 
-type Mode = "signup" | "signin";
-
 export function AuthForm({
-  defaultMode = "signup",
   onSuccess,
   redirectTo,
 }: {
-  defaultMode?: Mode;
   onSuccess?: (account: Account) => void;
   redirectTo?: string;
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>(defaultMode);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const isSignup = mode === "signup";
-
-  const switchMode = (next: Mode) => {
-    setMode(next);
-    setError(null);
-  };
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setBusy(true);
     try {
-      const result = isSignup ? await signUp(name, email, password) : await signIn(email, password);
+      const result = enterAccount(name);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -55,104 +40,25 @@ export function AuthForm({
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950/70" role="tablist" aria-label="Account options">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isSignup}
-          onClick={() => switchMode("signup")}
-          className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-            isSignup
-              ? "bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300"
-              : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-          }`}
-        >
-          Create account
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!isSignup}
-          onClick={() => switchMode("signin")}
-          className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-            !isSignup
-              ? "bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300"
-              : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-          }`}
-        >
-          Sign in
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-        {isSignup && (
-          <div>
-            <label htmlFor="auth-name" className={labelClass}>
-              Your name
-            </label>
-            <div className="relative">
-              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-              <input
-                id="auth-name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="e.g. Aman Kumar"
-                className={`${inputClass} pl-10`}
-              />
-            </div>
-          </div>
-        )}
-
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
-          <label htmlFor="auth-email" className={labelClass}>
-            Email
+          <label htmlFor="auth-name" className={labelClass}>
+            Your name
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input
-              id="auth-email"
-              name="email"
-              type="email"
-              autoComplete="email"
+              id="auth-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              autoFocus
               required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="e.g. Aman Kumar"
               className={`${inputClass} pl-10`}
             />
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="auth-password" className={labelClass}>
-            Password
-          </label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <input
-              id="auth-password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete={isSignup ? "new-password" : "current-password"}
-              required
-              minLength={6}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder={isSignup ? "At least 6 characters" : "Your password"}
-              className={`${inputClass} pl-10 pr-11`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-            </button>
           </div>
         </div>
 
@@ -163,12 +69,13 @@ export function AuthForm({
         )}
 
         <button type="submit" disabled={busy} className={`${btnPrimary} w-full py-3`}>
-          {busy ? "Please wait..." : isSignup ? "Create my account" : "Sign in"}
+          {busy ? "Please wait..." : "Continue"}
         </button>
       </form>
 
       <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-        Your account is saved in this browser only. We do not send your name, email or password to a server.
+        Your name is saved in this browser only. If you use the same name again on this browser, you return to the same
+        account. We do not send your name to a server.
       </p>
     </div>
   );

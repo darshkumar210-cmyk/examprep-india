@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
                 site:
               </p>
               <ul>
-                <li><strong>Account details:</strong> the name, email address and password hash you enter when you create an account are stored only in your browser’s local storage. They are not sent to or stored on our servers. Your session stays in the same browser until you sign out or clear browser data.</li>
+                <li><strong>Account details:</strong> the name you enter to set up an account is stored only in your browser’s local storage. No email address and no password are asked for. Your name is not sent to or stored on our servers. Your session stays in the same browser until you sign out or clear browser data.</li>
                 <li><strong>Saved items and quiz scores:</strong> articles you save, questions you save and your quiz scores are stored only in your browser’s local storage. They are not sent to or stored on our servers.</li>
                 <li><strong>Messages you send:</strong> your name, email address and message when you use the contact form.</li>
                 <li><strong>Newsletter subscriptions:</strong> your email address if you choose to subscribe, and the date of subscription.</li>

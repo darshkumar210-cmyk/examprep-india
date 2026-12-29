@@ -104,7 +104,7 @@ export function HeaderClient() {
           {account ? (
             <div className="flex items-center gap-1.5">
               <span
-                title={`${account.name} · ${account.email}`}
+                title={account.name}
                 className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 py-1.5 pl-1.5 pr-2.5 text-sm font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200"
               >
                 <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-[11px] font-bold text-white">

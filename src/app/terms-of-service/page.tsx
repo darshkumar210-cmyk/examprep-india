@@ -57,13 +57,13 @@ export default function TermsOfServicePage() {
 
               <h2>4. Your account</h2>
               <p>
-                You can create a free account with your name, email and a password. The account, your session, saved
-                articles, saved questions and quiz scores are stored only in your own browser using local storage. We do
-                not store your account on our servers, so the account works only on the browser and device where you
-                created it. You can sign out or clear the data at any time from your browser settings or from the saved
-                library page. Do not create an account on a shared or public device if you do not want another person to
-                see your details or saved items. Keep your password private; you are responsible for activity under your
-                account on that device.
+                You can create a free account with only your name. No email address and no password are needed. The
+                account, your session, saved articles, saved questions and quiz scores are stored only in your own
+                browser using local storage. We do not store your account on our servers, so the account works only on
+                the browser and device where you created it. You can sign out or clear the data at any time from your
+                browser settings or from the saved library page. Anyone who uses this browser and enters the same name
+                can open the same account, so do not create an account on a shared or public device if you do not want
+                another person to see your details or saved items.
               </p>
 
               <h2>5. Acceptable use</h2>
