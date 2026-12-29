@@ -5,11 +5,11 @@ import { pageMetadata } from "@/lib/metadata";
 import { cardClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Privacy Policy – ExamPrep India",
+  title: "Privacy Policy – Exam Prep India",
   description:
-    "Read the ExamPrep India Privacy Policy. Learn what information we collect, how we use cookies and local storage, how we protect your data, and the choices you have.",
+    "Read the Exam Prep India Privacy Policy. Learn what information we collect, how we use cookies and local storage, how we protect your data, and the choices you have.",
   path: "/privacy-policy",
-  keywords: ["ExamPrep India privacy policy", "privacy", "cookies", "personal data"],
+  keywords: ["Exam Prep India privacy policy", "privacy", "cookies", "personal data"],
 });
 
 export default function PrivacyPolicyPage() {

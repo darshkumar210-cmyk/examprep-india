@@ -141,7 +141,7 @@ export default async function ExamHubPage({ params }: Props) {
     url: `${SITE_URL}/exams/${exam.slug}`,
     inLanguage: "en-IN",
     about: { "@type": "Thing", name: exam.name },
-    isPartOf: { "@type": "WebSite", name: "ExamPrep India", url: SITE_URL },
+    isPartOf: { "@type": "WebSite", name: "Exam Prep India", url: SITE_URL },
   };
 
   const sectionLinks = [

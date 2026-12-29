@@ -9,7 +9,7 @@ import { cardClass } from "@/lib/ui";
 export const metadata: Metadata = {
   ...pageMetadata({
     title: "Set Up Your Account",
-    description: "Enter your name to set up your free ExamPrep India account and continue your exam preparation.",
+    description: "Enter your name to set up your free Exam Prep India account and continue your exam preparation.",
     path: "/login",
   }),
   robots: { index: false, follow: true },

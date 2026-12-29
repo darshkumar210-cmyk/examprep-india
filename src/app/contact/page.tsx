@@ -7,11 +7,11 @@ import { pageMetadata } from "@/lib/metadata";
 import { cardClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact ExamPrep India – Feedback, Corrections & Questions",
+  title: "Contact Exam Prep India – Feedback, Corrections & Questions",
   description:
-    "Contact the ExamPrep India team. Send feedback, report a correction or broken link, or suggest a topic. Your message is stored securely and answered within two working days.",
+    "Contact the Exam Prep India team. Send feedback, report a correction or broken link, or suggest a topic. Your message is stored securely and answered within two working days.",
   path: "/contact",
-  keywords: ["contact ExamPrep India", "exam preparation feedback", "report broken link"],
+  keywords: ["contact Exam Prep India", "exam preparation feedback", "report broken link"],
 });
 
 export default function ContactPage() {

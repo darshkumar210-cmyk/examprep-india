@@ -5,11 +5,11 @@ import { pageMetadata } from "@/lib/metadata";
 import { cardClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Terms of Service – ExamPrep India",
+  title: "Terms of Service – Exam Prep India",
   description:
-    "Read the Terms of Service for ExamPrep India. These rules explain acceptable use, educational disclaimers, third-party links, intellectual property and limitation of liability.",
+    "Read the Terms of Service for Exam Prep India. These rules explain acceptable use, educational disclaimers, third-party links, intellectual property and limitation of liability.",
   path: "/terms-of-service",
-  keywords: ["ExamPrep India terms of service", "terms of use", "website terms"],
+  keywords: ["Exam Prep India terms of service", "terms of use", "website terms"],
 });
 
 export default function TermsOfServicePage() {

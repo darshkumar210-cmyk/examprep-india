@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: "Search – Articles, PYQs and Books",
     description:
-      "Search ExamPrep India for preparation articles, previous year questions with answers and recommended books across 18 Indian competitive exams.",
+      "Search Exam Prep India for preparation articles, previous year questions with answers and recommended books across 18 Indian competitive exams.",
     path: "/search",
     keywords: ["search exam preparation", "find PYQs", "find books for exams"],
   }),

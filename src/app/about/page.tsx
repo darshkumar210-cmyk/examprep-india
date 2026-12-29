@@ -9,11 +9,11 @@ import { getInitials } from "@/lib/utils";
 
 
 export const metadata: Metadata = pageMetadata({
-  title: "About ExamPrep India – Free Preparation for Every Exam",
+  title: "About Exam Prep India – Free Preparation for Every Exam",
   description:
-    "Learn about ExamPrep India: our mission, editorial approach, team and disclaimer. We offer free syllabus, PYQs, study plans, books, mock test comparisons, cutoffs and quizzes for 18 Indian competitive exams.",
+    "Learn about Exam Prep India: our mission, editorial approach, team and disclaimer. We offer free syllabus, PYQs, study plans, books, mock test comparisons, cutoffs and quizzes for 18 Indian competitive exams.",
   path: "/about",
-  keywords: ["about ExamPrep India", "free exam preparation India", "exam preparation website"],
+  keywords: ["about Exam Prep India", "free exam preparation India", "exam preparation website"],
 });
 
 

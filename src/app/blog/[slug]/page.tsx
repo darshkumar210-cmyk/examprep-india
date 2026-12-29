@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     authors: [article.author],
     section: article.category,
     tags: examNames,
-    keywords: [article.category, ...examNames, "exam preparation", "ExamPrep India"],
+    keywords: [article.category, ...examNames, "exam preparation", "Exam Prep India"],
   });
 }
 
@@ -71,7 +71,7 @@ export default async function BlogArticlePage({ params }: Props) {
     author: { "@type": "Organization", name: article.author, url: SITE_URL },
     publisher: {
       "@type": "Organization",
-      name: "ExamPrep India",
+      name: "Exam Prep India",
       logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.svg` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },

@@ -27,13 +27,13 @@ import {
   examData,
   formatApplicants,
 } from "@/lib/data/exams";
-import { pageMetadata, SITE_DESCRIPTION } from "@/lib/metadata";
+import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/metadata";
 import { getAllExams, getFeaturedArticles, getSiteStats } from "@/lib/queries";
 import { badgeClass, btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 import { daysUntil, formatDate, isNewNotification } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
-  title: "One site. Every exam. Free.",
+  title: `${SITE_NAME} – ${SITE_TAGLINE}`,
   description: SITE_DESCRIPTION,
   path: "/",
 });
