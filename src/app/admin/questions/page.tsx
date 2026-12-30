@@ -33,6 +33,8 @@ export default function AdminQuestionsPage() {
 
   // Bulk JSON import
   const [bulkJson, setBulkJson] = useState("");
+  // CSV import
+  const [csvText, setCsvText] = useState("");
   const [importing, setImporting] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -98,6 +100,32 @@ export default function AdminQuestionsPage() {
       pushToast(err instanceof Error ? err.message : "Save failed.", "error");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleCsvImport() {
+    if (!csvText.trim()) return;
+    setImporting(true);
+    try {
+      const token = await getIdToken();
+      const res = await fetch("/api/admin/questions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ csv: csvText }),
+      });
+      const json = (await res.json()) as { created?: number; errors?: string[]; error?: string };
+      if (!res.ok) throw new Error(json.error || "CSV import failed.");
+      pushToast(`Imported ${json.created ?? 0} question(s) from CSV.` + (json.errors?.length ? ` ${json.errors.length} row(s) skipped.` : ""), json.errors?.length ? "info" : "info");
+      if (json.errors?.length) window.alert(json.errors.join("\n"));
+      setCsvText("");
+      await loadData();
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : "CSV import failed.", "error");
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -219,6 +247,27 @@ export default function AdminQuestionsPage() {
             Import JSON
           </button>
         </div>
+
+        <h3 className="mt-8 text-base font-bold text-slate-900 dark:text-white">Bulk CSV Import</h3>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Header: examSlug,subject,chapter,topic,difficulty,question,optionA,optionB,optionC,optionD,correctAnswer,explanation
+          (optional: marks, negativeMarks, year). correctAnswer is 0-3 or A-D. Up to 100 rows.
+        </p>
+        <textarea
+          rows={7}
+          value={csvText}
+          onChange={(e) => setCsvText(e.target.value)}
+          placeholder="examSlug,subject,question,optionA,optionB,optionC,optionD,correctAnswer,explanation"
+          className={`${inputClass} mt-2 font-mono text-xs`}
+        />
+        <button
+          type="button"
+          disabled={importing || !csvText.trim()}
+          onClick={() => void handleCsvImport()}
+          className={`${btnSecondary} mt-2`}
+        >
+          {importing ? "Importing..." : "Import CSV"}
+        </button>
       </div>
 
       <div className={`${cardClass} p-5`}>

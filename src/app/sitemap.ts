@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { examData, findQuizSubject } from "@/lib/data/exams";
 import { SITE_URL } from "@/lib/metadata";
-import { getAllExams, getArticles, getPyqs } from "@/lib/queries";
+import { getAllBlogArticles } from "@/lib/content";
+import { getAllExams, getPyqs } from "@/lib/queries";
 import { slugify } from "@/lib/utils";
 
 export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
   const add = (
@@ -76,8 +77,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  for (const article of getArticles()) {
-    add(`/blog/${article.slug}`, article.exam_ids.length === 1 ? 0.7 : 0.8, "monthly", article.published_date);
+  for (const article of await getAllBlogArticles()) {
+    add(
+      `/blog/${article.slug}`,
+      article.exam_ids.length === 1 ? 0.7 : 0.8,
+      "monthly",
+      article.updatedAt || article.published_date,
+    );
   }
 
   return entries;

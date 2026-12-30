@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bookmark, Calendar, CheckCircle2, RotateCcw, XCircle } from "lucide-react";
+import { ShareButtons } from "@/components/ShareButtons";
 import { useAuth } from "@/components/SupabaseProvider";
 import { useToast } from "@/components/ui/Primitives";
 import { supabase } from "@/lib/supabase";
@@ -22,6 +23,13 @@ export function DailyPracticeClient({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (submitted) return;
+    const timer = window.setInterval(() => setElapsed((seconds) => seconds + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [submitted]);
 
   const answeredCount = Object.keys(answers).length;
   const correctCount = questions.reduce(
@@ -52,7 +60,7 @@ export function DailyPracticeClient({
           incorrect_count: incorrectCount,
           unanswered_count: unansweredCount,
           accuracy,
-          time_taken_seconds: 0,
+          time_taken_seconds: elapsed,
           attempt_type: "daily",
         });
         if (error) throw error;
@@ -95,6 +103,7 @@ export function DailyPracticeClient({
   function handleReset() {
     setAnswers({});
     setSubmitted(false);
+    setElapsed(0);
   }
 
   return (
@@ -109,7 +118,11 @@ export function DailyPracticeClient({
               Daily 10-Question Challenge · {dateLabel}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {answeredCount} of {questions.length} answered · Refreshes automatically every day
+              {answeredCount} of {questions.length} answered ·{" "}
+              {submitted
+                ? `Time taken ${Math.floor(elapsed / 60)}m ${elapsed % 60}s`
+                : `Timer ${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`}{" "}
+              · Refreshes automatically every day
             </p>
           </div>
         </div>
@@ -161,6 +174,13 @@ export function DailyPracticeClient({
                 Sign in
               </Link>
             )}
+          </div>
+          <div className="mt-4 border-t border-teal-200 pt-4 dark:border-teal-900">
+            <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Share your daily score</p>
+            <ShareButtons
+              url={typeof window !== "undefined" ? `${window.location.origin}/daily-practice` : "/daily-practice"}
+              title={`I scored ${correctCount * 2}/${questions.length * 2} on today's Daily Practice (${dateLabel}) on Exam Prep India.`}
+            />
           </div>
         </div>
       )}

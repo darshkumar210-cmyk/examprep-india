@@ -6,12 +6,16 @@ import {
   BookOpen,
   CalendarRange,
   CheckCircle2,
+  Check,
   ClipboardCheck,
+  Copy,
+  GraduationCap,
   HelpCircle,
   Layers,
   ListChecks,
   Loader2,
   MessageSquareText,
+  RefreshCw,
   Sparkles,
   Trash2,
   XCircle,
@@ -19,7 +23,16 @@ import {
 import { useToast } from "@/components/ui/Primitives";
 import { badgeClass, btnPrimary, btnSecondary, cardClass, inputClass, labelClass } from "@/lib/ui";
 
-type AssistantMode = "doubt" | "quiz" | "notes" | "flashcards" | "planner" | "explainer" | "feedback";
+type AssistantMode =
+  | "doubt"
+  | "quiz"
+  | "notes"
+  | "flashcards"
+  | "planner"
+  | "explainer"
+  | "feedback"
+  | "revision"
+  | "exam-prep";
 
 interface GeneratedQuestion {
   question: string;
@@ -57,7 +70,7 @@ const MODE_OPTIONS: Array<{
   },
   {
     id: "quiz",
-    label: "Quiz Generator",
+    label: "Quiz & Question Generator",
     desc: "Create custom practice MCQs with verified explanations.",
     placeholder: "Optional chapter focus (e.g., Percentages, Newton's Laws, Indian Polity)",
     icon: ListChecks,
@@ -97,6 +110,20 @@ const MODE_OPTIONS: Array<{
     placeholder: "Paste your written answer draft here for structure and accuracy feedback...",
     icon: ClipboardCheck,
   },
+  {
+    id: "revision",
+    label: "Revision Assistant",
+    desc: "A short day-by-day revision plan with high-yield points and a self-test.",
+    placeholder: "e.g., Revise Indian Polity in 3 days for UPSC Prelims",
+    icon: RefreshCw,
+  },
+  {
+    id: "exam-prep",
+    label: "Exam Prep Assistant",
+    desc: "A stage-by-stage preparation plan for your target exam.",
+    placeholder: "e.g., Make a 6-month SSC CGL plan for a working student with 3 study hours daily",
+    icon: GraduationCap,
+  },
 ];
 
 const STORAGE_KEY = "examprep_ai_history_v1";
@@ -123,6 +150,28 @@ export function AiAssistantClient({ exams }: { exams: Array<{ slug: string; name
   // Interactive quiz answers for current active quiz
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function copyOutput() {
+    if (!activeEntry) return;
+    let text = activeEntry.content ?? "";
+    if (activeEntry.mode === "quiz" && activeEntry.questions) {
+      text = activeEntry.questions
+        .map((q, idx) => {
+          const options = q.options.map((opt, optIdx) => `${String.fromCharCode(65 + optIdx)}. ${opt}`).join("\n");
+          return `Q${idx + 1}. ${q.question}\n${options}\nAnswer: ${String.fromCharCode(65 + q.correctAnswer)}\nExplanation: ${q.explanation}`;
+        })
+        .join("\n\n");
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      pushToast("AI answer copied.", "info");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      pushToast("Could not copy. Select the text and copy it manually.", "error");
+    }
+  }
 
   useEffect(() => {
     try {
@@ -508,9 +557,23 @@ export function AiAssistantClient({ exams }: { exams: Array<{ slug: string; name
                 </div>
                 <h3 className="mt-2 text-lg font-bold text-slate-900 dark:text-white">{activeEntry.title}</h3>
               </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {new Date(activeEntry.createdAt).toLocaleString()}
-              </span>
+              <div className="flex flex-col items-end gap-2">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {new Date(activeEntry.createdAt).toLocaleString()}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void copyOutput()}
+                  className={`${btnSecondary} px-2.5 py-1.5 text-xs`}
+                >
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {copied ? "Copied" : "Copy answer"}
+                </button>
+              </div>
             </div>
 
             {activeEntry.mode === "quiz" && activeEntry.questions ? (

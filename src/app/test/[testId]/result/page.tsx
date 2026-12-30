@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { ArrowRight, RotateCcw } from "lucide-react";
+import { AdSlot } from "@/components/AdSlot";
+import { ShareButtons } from "@/components/ShareButtons";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
 import type { MockTestResultPayload } from "@/lib/mock-engine";
 import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
@@ -61,6 +63,8 @@ export default function TestResultPage() {
   }
 
   const pct = Math.max(0, Math.min(100, Math.round((result.score / Math.max(1, result.maxMarks)) * 100)));
+  const shareUrl = `${window.location.origin}/test/${encodeURIComponent(result.testSlug)}/result?attempt=${encodeURIComponent(result.attemptUid)}`;
+  const shareTitle = `I scored ${result.score}/${result.maxMarks} on ${result.testTitle} (${result.examName}) on Exam Prep India.`;
 
   return (
     <div className="wrap max-w-5xl py-10 space-y-6">
@@ -128,7 +132,14 @@ export default function TestResultPage() {
             Student Analytics
           </Link>
         </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">Share your scorecard</p>
+          <ShareButtons url={shareUrl} title={shareTitle} />
+        </div>
       </div>
+
+      <AdSlot placement="result-banner" />
 
       <div className={`${cardClass} overflow-x-auto p-6`}>
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">Subject-wise Breakdown</h2>

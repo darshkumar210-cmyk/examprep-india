@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import { Analytics } from "@/components/Analytics";
 import { BackToTop } from "@/components/BackToTop";
 import { SupabaseProvider } from "@/components/SupabaseProvider";
 import { Footer } from "@/components/Footer";
@@ -52,6 +53,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true },
+  },
+  verification: {
+    google: "vWi8giYZRnoo1D4hvqbrOagGW2BhswusIKRweWVQOVU",
   },
 };
 
@@ -113,6 +117,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </main>
             <Footer />
             <BackToTop />
+            <Analytics />
           </ToastProvider>
         </SupabaseProvider>
       </body>

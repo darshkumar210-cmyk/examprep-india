@@ -23,6 +23,9 @@ function CallbackInner() {
       const tokenHash = url.searchParams.get("token_hash");
       const type = url.searchParams.get("type");
       const errorDescription = url.searchParams.get("error_description");
+      const rawNext = url.searchParams.get("next");
+      const nextPath =
+        rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : null;
 
       if (errorDescription) {
         if (active) setError(errorDescription);
@@ -42,8 +45,9 @@ function CallbackInner() {
         }
         const { data } = await supabase.auth.getSession();
         if (!data.session) throw new Error("Sign-in link is invalid or expired. Please try again.");
+        const destination = type === "recovery" ? "/reset-password" : (nextPath ?? "/dashboard");
         window.history.replaceState({}, "", "/auth/callback");
-        router.replace("/dashboard");
+        router.replace(destination);
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : "Could not finish sign-in.");
       }

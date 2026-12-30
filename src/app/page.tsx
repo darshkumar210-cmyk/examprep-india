@@ -12,6 +12,8 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
+import { AdSlot } from "@/components/AdSlot";
+import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { HomeExamSearch } from "@/components/HomeExamSearch";
 import { examData } from "@/lib/data/exams";
@@ -85,6 +87,9 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-teal-50 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true" />
         <div className="wrap relative py-14 sm:py-20 lg:py-24">
+          <div className="mb-6 max-w-3xl">
+            <AnnouncementBanner />
+          </div>
           <div className="grid items-stretch gap-10 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-7">
               <p className="inline-flex w-fit items-center gap-2 rounded-full border border-indigo-200 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm backdrop-blur dark:border-indigo-800 dark:bg-slate-900/80 dark:text-indigo-300">
@@ -206,6 +211,7 @@ export default function HomePage() {
       {/* 2b. All study tools */}
       <section className="border-b border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-slate-900/40">
         <div className="wrap">
+          <AdSlot placement="home-banner" className="mb-6" />
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">

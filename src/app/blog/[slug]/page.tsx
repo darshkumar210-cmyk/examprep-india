@@ -8,14 +8,18 @@ import {
   ChevronDown,
   Clock,
 } from "lucide-react";
+import { AdSlot } from "@/components/AdSlot";
 import { ArticleCard } from "@/components/ArticleCard";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { ReadingProgress } from "@/components/ReadingProgress";
+import { ShareButtons } from "@/components/ShareButtons";
+import { getBlogArticleBySlug, getRelatedBlogArticles } from "@/lib/content";
 import { countWords, getExcerpt, renderMarkdown } from "@/lib/markdown";
 import { pageMetadata, SITE_URL } from "@/lib/metadata";
-import { getArticleBySlug, getExamMap, getRelatedArticles } from "@/lib/queries";
+import { getExamMap } from "@/lib/queries";
+import { getSeoOverride } from "@/lib/seo-overrides";
 import { badgeClass, btnPrimary, btnSecondary, cardClass, categoryClass } from "@/lib/ui";
 import { formatDate, getInitials } from "@/lib/utils";
 
@@ -23,36 +27,39 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await getBlogArticleBySlug(slug);
   if (!article) return { title: "Article not found" };
+  const override = await getSeoOverride(`/blog/${article.slug}`);
   const examMap = getExamMap();
   const examNames = article.exam_ids
     .map((id) => examMap.get(id)?.name)
     .filter((name): name is string => Boolean(name));
+  const articleTags = (article.tags ?? []).concat(article.category, ...examNames);
   return pageMetadata({
-    title: article.title,
-    description: getExcerpt(article.content, 155),
+    title: override?.title || article.seoTitle || article.title,
+    description: override?.description || article.seoDescription || getExcerpt(article.content, 155),
     path: `/blog/${article.slug}`,
     type: "article",
     publishedTime: article.published_date,
-    modifiedTime: article.published_date,
+    modifiedTime: article.updatedAt || article.published_date,
     authors: [article.author],
     section: article.category,
-    tags: examNames,
+    tags: Array.from(new Set(articleTags)),
     keywords: [article.category, ...examNames, "exam preparation", "Exam Prep India"],
   });
 }
 
 export default async function BlogArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await getBlogArticleBySlug(slug);
   if (!article) notFound();
 
   const rendered = renderMarkdown(article.content);
   const excerpt = getExcerpt(article.content, 200);
   const showToc = rendered.wordCount > 1000;
   const readMinutes = Math.max(1, Math.round(countWords(article.content) / 200));
-  const related = getRelatedArticles(article, 3);
+  const related = await getRelatedBlogArticles(article, 3);
+  const modifiedDate = article.updatedAt || article.published_date;
 
   const examMap = getExamMap();
   const examTags = article.exam_ids
@@ -67,13 +74,14 @@ export default async function BlogArticlePage({ params }: Props) {
     description: excerpt,
     image: [`${SITE_URL}/og`],
     datePublished: article.published_date,
-    dateModified: article.published_date,
+    dateModified: modifiedDate,
     author: { "@type": "Organization", name: article.author, url: SITE_URL },
     publisher: {
       "@type": "Organization",
       name: "Exam Prep India",
       logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.svg` },
     },
+    ...(article.featured_image_url ? { image: [article.featured_image_url] } : {}),
     mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
     articleSection: article.category,
     keywords: [...examTags.map((exam) => exam.name), "exam preparation", "India"].join(", "),
@@ -126,7 +134,10 @@ export default async function BlogArticlePage({ params }: Props) {
                     {readMinutes} min read
                   </span>
                 </div>
-                <BookmarkButton articleId={article.id} />
+                <div className="flex flex-wrap items-center gap-2">
+                  {article.source !== "cms" && <BookmarkButton articleId={article.id} />}
+                  <ShareButtons url={articleUrl} title={article.title} compact />
+                </div>
               </div>
 
               {examTags.length > 0 && (
@@ -179,9 +190,23 @@ export default async function BlogArticlePage({ params }: Props) {
                 </details>
               )}
 
+              {article.featured_image_url && (
+                <div className={`${cardClass} mb-5 overflow-hidden`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={article.featured_image_url}
+                    alt={article.title}
+                    className="h-auto w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+
               <div id="article-content" className={`${cardClass} p-5 sm:p-8 lg:p-10`}>
                 <div className="article-body" dangerouslySetInnerHTML={{ __html: rendered.html }} />
               </div>
+
+              <AdSlot placement="blog-in-content" className="mt-5" />
 
               <div className={`${cardClass} mt-5 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between`}>
                 <div>
@@ -200,6 +225,11 @@ export default async function BlogArticlePage({ params }: Props) {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
+              </div>
+
+              <div className={`${cardClass} mt-5 flex flex-wrap items-center justify-between gap-3 p-4`}>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Share this article</p>
+                <ShareButtons url={articleUrl} title={article.title} />
               </div>
             </div>
 

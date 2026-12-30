@@ -20,15 +20,18 @@ import {
   ListChecks,
   Users,
 } from "lucide-react";
+import { AdSlot } from "@/components/AdSlot";
 import { ArticleCard } from "@/components/ArticleCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ExamLogo } from "@/components/ExamLogo";
 import { ExamSectionNav } from "@/components/ExamSectionNav";
 import { JsonLd } from "@/components/JsonLd";
+import { ShareButtons } from "@/components/ShareButtons";
 import { getScopedExam } from "@/lib/exam-context";
 import { formatApplicants, formatINR } from "@/lib/data/exams";
 import { countWords, getExcerpt } from "@/lib/markdown";
 import { pageMetadata, SITE_URL } from "@/lib/metadata";
+import { getSeoOverride } from "@/lib/seo-overrides";
 import {
   getArticleBySlug,
   getArticlesByExam,
@@ -49,12 +52,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const context = getScopedExam(slug);
   if (!context) return { title: "Exam not found" };
   const { exam } = context;
+  const override = await getSeoOverride(`/exams/${exam.slug}`);
   return pageMetadata({
-    title: `${exam.name} 2027: Exam Date, Eligibility, Pattern, Syllabus & Cutoffs`,
-    description: truncate(
-      `${exam.description} Next exam: ${formatDate(exam.next_exam_date)}. Free syllabus, PYQs, books, cutoffs and quizzes.`,
-      158,
-    ),
+    title: override?.title || `${exam.name} 2027: Exam Date, Eligibility, Pattern, Syllabus & Cutoffs`,
+    description:
+      override?.description ||
+      truncate(
+        `${exam.description} Next exam: ${formatDate(exam.next_exam_date)}. Free syllabus, PYQs, books, cutoffs and quizzes.`,
+        158,
+      ),
     path: `/exams/${exam.slug}`,
     keywords: [
       `${exam.name} 2027`,
@@ -83,6 +89,7 @@ export default async function ExamHubPage({ params }: Props) {
   const urCutoff = cutoffs.find((row) => row.year === latestYear && row.category === "UR");
   const books = getBooks(exam.id).slice(0, 3);
   const quizCount = getQuizSummaries(exam.id).length;
+  const examPageUrl = `${SITE_URL}/exams/${exam.slug}`;
 
   const days = daysUntil(exam.next_exam_date);
   const isNew = isNewNotification(exam);
@@ -435,6 +442,15 @@ export default async function ExamHubPage({ params }: Props) {
                   ))}
                 </div>
               </section>
+
+              <AdSlot placement="exam-banner" />
+
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Share {config.shortName} preparation hub
+                </p>
+                <ShareButtons url={examPageUrl} title={`${exam.name} 2027 preparation guide`} />
+              </div>
             </div>
 
             <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

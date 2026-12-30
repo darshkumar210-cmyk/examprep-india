@@ -199,3 +199,70 @@ create policy "notifications_update_own" on public.notifications for update to a
 -- only the service role (server API routes) can read or write them.
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.profiles to authenticated;
+
+-- ============================================================
+-- Blog CMS articles (admin-managed, public read when published)
+-- ============================================================
+create table if not exists public.articles (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  content text not null,
+  category text not null default 'Exam Preparation',
+  author text not null default 'Admin',
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  seo_title text,
+  seo_description text,
+  tags text[] not null default '{}',
+  featured_image_url text,
+  published_date timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists articles_status_published_idx on public.articles (status, published_date desc);
+alter table public.articles enable row level security;
+drop policy if exists "Published articles are public" on public.articles;
+create policy "Published articles are public" on public.articles
+  for select using (status = 'published');
+-- Admin create/update/delete goes through server API routes with the service role key.
+
+-- ============================================================
+-- SEO metadata overrides for exam pages and blog articles
+-- ============================================================
+create table if not exists public.seo_overrides (
+  path text primary key,
+  title text,
+  description text,
+  updated_at timestamptz not null default now()
+);
+alter table public.seo_overrides enable row level security;
+drop policy if exists "SEO overrides are public read" on public.seo_overrides;
+create policy "SEO overrides are public read" on public.seo_overrides
+  for select using (true);
+-- Writes are restricted to admin API routes (service role).
+
+-- Grants for tables created outside the Supabase dashboard SQL editor defaults
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.articles to anon, authenticated;
+grant all on public.articles to service_role;
+grant select on public.seo_overrides to anon, authenticated;
+grant all on public.seo_overrides to service_role;
+
+-- ============================================================
+-- Home page announcements (admin-managed, public when active)
+-- ============================================================
+create table if not exists public.announcements (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  body text,
+  link_url text,
+  link_label text,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.announcements enable row level security;
+drop policy if exists "Active announcements are public" on public.announcements;
+create policy "Active announcements are public" on public.announcements
+  for select using (active = true);
+grant select on public.announcements to anon, authenticated;
+grant all on public.announcements to service_role;

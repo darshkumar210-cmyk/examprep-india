@@ -220,6 +220,16 @@ export function AuthCard({ mode }: { mode: "login" | "signup" }) {
             placeholder="Minimum 6 characters"
             className={inputClass}
           />
+          {mode === "login" && (
+            <div className="mt-1.5 text-right">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-300"
+              >
+                Forgot password?
+              </Link>
+            </div>
+          )}
         </div>
         <button type="submit" disabled={loading} className={`${btnPrimary} w-full`}>
           {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getGroqModel, groqChatCompletion, hasGroqKey } from "@/lib/groq";
+import { describeGroqError, getGroqModel, groqChatCompletion, hasGroqKey } from "@/lib/groq";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 interface GeneratedQuestion {
@@ -142,9 +142,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("AI quiz error:", error instanceof Error ? error.message : error);
-    return NextResponse.json(
-      { error: "Unable to generate an AI quiz right now. Check the GROQ_API_KEY and GROQ_MODEL settings, then retry." },
-      { status: 502 },
-    );
+    const mapped = describeGroqError(error);
+    return NextResponse.json({ error: mapped.message }, { status: mapped.status });
   }
 }

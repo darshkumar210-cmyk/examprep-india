@@ -1,7 +1,7 @@
 export interface BlogSeed {
   title: string;
   slug: string;
-  category: "Strategy" | "Tips" | "News" | "Analysis" | "Book Reviews";
+  category: string;
   author: string;
   publishedDate: string;
   views: number;
@@ -9,4 +9,20 @@ export interface BlogSeed {
   content: string;
 }
 
-export const BLOG_CATEGORIES = ["Strategy", "Tips", "News", "Analysis", "Book Reviews"] as const;
+export const BLOG_CATEGORIES = [
+  "Exam Preparation",
+  "Study Tips",
+  "Education News",
+  "Current Affairs",
+  "General Knowledge",
+  "Mathematics",
+  "Reasoning",
+  "English",
+  "Government Job Updates",
+  "Exam Strategies",
+  "Strategy",
+  "Tips",
+  "News",
+  "Analysis",
+  "Book Reviews",
+] as const;

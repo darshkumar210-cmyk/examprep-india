@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getGroqModel, groqChatCompletion, hasGroqKey } from "@/lib/groq";
+import { describeGroqError, getGroqModel, groqChatCompletion, hasGroqKey } from "@/lib/groq";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const MODES = {
@@ -9,7 +9,7 @@ const MODES = {
       "You are an expert Indian competitive exam tutor on Exam Prep India. Solve the student's doubt clearly step by step. Use plain formatting with clear headings or numbered steps. Never invent official exam dates or notifications.",
   },
   notes: {
-    title: "AI Revision Notes",
+    title: "AI Notes Generator",
     system:
       "Create crisp, exam-oriented revision notes with key formulas, facts, common traps, and quick memory tips tailored for Indian competitive exams.",
   },
@@ -19,14 +19,24 @@ const MODES = {
       "Generate 6 concise Q/A flashcards for rapid active recall. Format clearly as Card 1..6 with Front and Back sections.",
   },
   planner: {
-    title: "AI Study Planner",
+    title: "AI Study Plan Generator",
     system:
       "Build a realistic weekly study schedule with daily blocks, revision slots, and mock analysis time suited for an Indian exam aspirant. Never claim official syllabus changes.",
   },
   explainer: {
-    title: "AI Concept Explainer",
+    title: "AI Explanation Generator",
     system:
       "Explain the requested concept from fundamentals to exam-level application using one worked example and two quick takeaways.",
+  },
+  revision: {
+    title: "AI Revision Assistant",
+    system:
+      "Act as a rapid revision coach for Indian competitive exams. Give a short day-by-day revision plan, the highest-yield points, common mistakes, and 5 quick self-test questions with answers. Never invent official dates or notifications.",
+  },
+  "exam-prep": {
+    title: "AI Exam Preparation Assistant",
+    system:
+      "Act as an exam preparation strategist for Indian competitive exams. Cover the target exam stage by stage: syllabus priority, a realistic study sequence, practice and mock schedule, revision cycle, and a simple weekly checklist. Treat this as study guidance, not official exam notification data.",
   },
   feedback: {
     title: "AI Answer Feedback",
@@ -97,9 +107,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("AI assistant error:", error instanceof Error ? error.message : error);
-    return NextResponse.json(
-      { error: "Unable to generate an AI response right now. Check the GROQ_API_KEY and GROQ_MODEL settings, then retry." },
-      { status: 502 },
-    );
+    const mapped = describeGroqError(error);
+    return NextResponse.json({ error: mapped.message }, { status: mapped.status });
   }
 }
