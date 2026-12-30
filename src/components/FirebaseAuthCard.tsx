@@ -13,8 +13,20 @@ function mapFirebaseError(error: unknown): string {
   if (message.includes("auth/operation-not-allowed")) {
     return "Email/Password sign-in is not yet enabled in Firebase Console. Enable Email/Password under Authentication → Sign-in method, or continue with Google Sign-In.";
   }
+  if (message.includes("auth/operation-not-allowed")) {
+    return "Email/Password sign-in is not yet enabled in Firebase Console. Enable it under Authentication → Sign-in method, or continue with Google Sign-In.";
+  }
+  if (message.includes("auth/unauthorized-domain")) {
+    return "This domain is not allowed for sign-in yet. Add it under Authentication → Settings → Authorized domains in Firebase Console.";
+  }
+  if (message.includes("auth/popup-blocked")) {
+    return "Your browser blocked the sign-in popup. Allow popups for this site and try again.";
+  }
   if (message.includes("auth/popup-closed-by-user")) {
     return "Sign-in window was closed before finishing.";
+  }
+  if (message.includes("auth/invalid-api-key")) {
+    return "Firebase is not configured correctly. Check firebase-applet-config.json.";
   }
   if (message.includes("auth/invalid-credential") || message.includes("auth/wrong-password") || message.includes("auth/user-not-found")) {
     return "Invalid email or password. Please try again.";

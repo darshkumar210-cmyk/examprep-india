@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { useAuth } from "@/components/FirebaseProvider";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
 import { db } from "@/lib/firebase";
@@ -22,6 +22,7 @@ interface AttemptDoc {
   accuracy: number;
   timeTakenSeconds: number;
   attemptType: string;
+  createdAtMs: number;
 }
 
 export default function TestHistoryPage() {
@@ -35,26 +36,28 @@ export default function TestHistoryPage() {
     const q = query(
       collection(db, "users", uid, "attempts"),
       where("ownerId", "==", uid),
-      orderBy("createdAt", "desc"),
       limit(50),
     );
     getDocs(q)
       .then((snap) =>
         setAttempts(
-          snap.docs.map((d) => ({
-            id: d.id,
-            testId: String(d.data().testId || ""),
-            testTitle: String(d.data().testTitle || "Test"),
-            examSlug: typeof d.data().examSlug === "string" ? d.data().examSlug : undefined,
-            score: Number(d.data().score ?? 0),
-            maxMarks: Number(d.data().maxMarks ?? 1),
-            correctCount: Number(d.data().correctCount ?? 0),
-            incorrectCount: Number(d.data().incorrectCount ?? 0),
-            unansweredCount: Number(d.data().unansweredCount ?? 0),
-            accuracy: Number(d.data().accuracy ?? 0),
-            timeTakenSeconds: Number(d.data().timeTakenSeconds ?? 0),
-            attemptType: String(d.data().attemptType || "mock"),
-          })),
+          snap.docs
+            .map((d) => ({
+              id: d.id,
+              testId: String(d.data().testId || ""),
+              testTitle: String(d.data().testTitle || "Test"),
+              examSlug: typeof d.data().examSlug === "string" ? d.data().examSlug : undefined,
+              score: Number(d.data().score ?? 0),
+              maxMarks: Number(d.data().maxMarks ?? 1),
+              correctCount: Number(d.data().correctCount ?? 0),
+              incorrectCount: Number(d.data().incorrectCount ?? 0),
+              unansweredCount: Number(d.data().unansweredCount ?? 0),
+              accuracy: Number(d.data().accuracy ?? 0),
+              timeTakenSeconds: Number(d.data().timeTakenSeconds ?? 0),
+              attemptType: String(d.data().attemptType || "mock"),
+              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
+            }))
+            .sort((a, b) => b.createdAtMs - a.createdAtMs),
         ),
       )
       .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/attempts`))

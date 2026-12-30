@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { examData, findQuizSubject } from "@/lib/data/exams";
 import { SITE_URL } from "@/lib/metadata";
-import { getMockTestPapers } from "@/lib/mock-engine";
 import { getAllExams, getArticles, getPyqs } from "@/lib/queries";
 import { slugify } from "@/lib/utils";
 
@@ -19,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entries.push({ url: `${SITE_URL}${path}`, lastModified, changeFrequency, priority });
   };
 
-  // Main tabs and key public pages (exclude /dashboard, /admin, /login, /signup, /api).
+  // Main tabs and key public pages (exclude /dashboard, /admin, /login, /signup, /api, /test).
   add("", 1.0, "daily");
   add("/exams", 0.9);
   add("/blog", 0.8, "daily");
@@ -75,10 +74,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         add(`/quizzes/${exam.slug}/${subject.slug}`, 0.5, "monthly");
       }
     }
-  }
-
-  for (const paper of getMockTestPapers()) {
-    add(`/test/${paper.slug}/instructions`, 0.6, "monthly");
   }
 
   for (const article of getArticles()) {

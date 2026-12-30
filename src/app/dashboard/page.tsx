@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { ArrowRight, Bookmark, CalendarCheck, CheckCircle2, History, Target } from "lucide-react";
 import { useAuth } from "@/components/FirebaseProvider";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
@@ -19,6 +19,7 @@ interface AttemptSummary {
   maxMarks: number;
   accuracy: number;
   attemptType: string;
+  createdAtMs: number;
 }
 
 export default function DashboardOverviewPage() {
@@ -38,8 +39,7 @@ export default function DashboardOverviewPage() {
         const attemptsQ = query(
           collection(db, "users", uid!, "attempts"),
           where("ownerId", "==", uid!),
-          orderBy("createdAt", "desc"),
-          limit(5),
+          limit(50),
         );
         const bookmarksQ = query(
           collection(db, "users", uid!, "bookmarks"),
@@ -57,16 +57,19 @@ export default function DashboardOverviewPage() {
           getDocs(tasksQ).catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/studyPlans`)),
         ]);
         if (!active) return;
-        setAttempts(
-          aSnap.docs.map((d) => ({
+        const mappedAttempts = aSnap.docs
+          .map((d) => ({
             id: d.id,
             testTitle: String(d.data().testTitle || "Mock Test"),
             score: Number(d.data().score ?? 0),
             maxMarks: Number(d.data().maxMarks ?? 1),
             accuracy: Number(d.data().accuracy ?? 0),
             attemptType: String(d.data().attemptType || "mock"),
-          })),
-        );
+            createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
+          }))
+          .sort((a, b) => b.createdAtMs - a.createdAtMs)
+          .slice(0, 5);
+        setAttempts(mappedAttempts);
         setBookmarkCount(bSnap.size);
         setOpenTasks(tSnap.docs.filter((d) => d.data().completed === false).length);
       } catch {

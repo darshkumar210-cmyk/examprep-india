@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AdminShell } from "@/components/AdminShell";
 
 export const metadata: Metadata = {
-  title: "Admin Console | ExamPrep India",
+  title: "Admin Console",
   robots: { index: false, follow: false },
 };
 

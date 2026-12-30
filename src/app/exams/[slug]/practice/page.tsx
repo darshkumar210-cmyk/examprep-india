@@ -4,7 +4,6 @@ import { ExamSectionNav } from "@/components/ExamSectionNav";
 import { PageHeader } from "@/components/PageHeader";
 import { PracticeBankClient } from "@/components/PracticeBankClient";
 import { examCrumbs, examOptions, getScopedExam } from "@/lib/exam-context";
-import { SITE_NAME } from "@/lib/metadata";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -15,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const context = getScopedExam(slug);
   if (!context) return { title: "Exam not found" };
   return {
-    title: `${context.exam.name} Practice Questions | ${SITE_NAME}`,
+    title: `${context.exam.name} Practice Questions`,
     description: `Practice ${context.exam.short_name} multiple-choice questions by subject and difficulty with instant explanations.`,
   };
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, doc, getDocs, limit, orderBy, query, updateDoc, where } from "firebase/firestore";
+import { collection, doc, getDocs, limit, query, updateDoc, where } from "firebase/firestore";
 import { Check } from "lucide-react";
 import { useAuth } from "@/components/FirebaseProvider";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
@@ -16,6 +16,7 @@ interface NotificationDoc {
   message: string;
   href?: string;
   read: boolean;
+  createdAtMs: number;
 }
 
 export default function DashboardNotificationsPage() {
@@ -29,19 +30,21 @@ export default function DashboardNotificationsPage() {
     const q = query(
       collection(db, "users", uid, "notifications"),
       where("ownerId", "==", uid),
-      orderBy("createdAt", "desc"),
       limit(30),
     );
     getDocs(q)
       .then((snap) =>
         setItems(
-          snap.docs.map((d) => ({
-            id: d.id,
-            title: String(d.data().title || "Update"),
-            message: String(d.data().message || ""),
-            href: typeof d.data().href === "string" ? d.data().href : undefined,
-            read: Boolean(d.data().read),
-          })),
+          snap.docs
+            .map((d) => ({
+              id: d.id,
+              title: String(d.data().title || "Update"),
+              message: String(d.data().message || ""),
+              href: typeof d.data().href === "string" ? d.data().href : undefined,
+              read: Boolean(d.data().read),
+              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
+            }))
+            .sort((a, b) => b.createdAtMs - a.createdAtMs),
         ),
       )
       .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/notifications`))

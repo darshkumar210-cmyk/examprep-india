@@ -3,11 +3,10 @@ import Link from "next/link";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { SITE_NAME } from "@/lib/metadata";
 import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 
 export const metadata: Metadata = {
-  title: `Frequently Asked Questions | ${SITE_NAME}`,
+  title: "Frequently Asked Questions",
   description:
     "Answers to common questions about ExamPrep India, free mock tests, previous year questions, Firebase dashboard sync, and the AI Study Assistant.",
 };
@@ -35,7 +34,7 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "Why do I see a message that AI needs configuration?",
-    a: "AI features depend on a server-side GEMINI_API_KEY configured in the deployment environment. We never ask students to enter API keys in the browser and never show fabricated AI responses when the key is unavailable.",
+    a: "AI features depend on a server-side GROQ_API_KEY configured in the deployment environment. We never ask students to enter API keys in the browser and never show fabricated AI responses when the key is unavailable.",
   },
   {
     q: "Can I report an incorrect answer or typo in a question?",

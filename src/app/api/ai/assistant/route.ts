@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { GEMINI_TEXT_MODEL, getGeminiClient, hasGeminiKey } from "@/lib/gemini";
+import { getGroqModel, groqChatCompletion, hasGroqKey } from "@/lib/groq";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const MODES = {
   doubt: {
     title: "AI Doubt Solver",
     system:
-      "You are an expert Indian competitive exam tutor on ExamPrep India. Solve the student's doubt clearly step by step. Use plain formatting with clear headings or numbered steps. Never invent official exam dates or notifications.",
+      "You are an expert Indian competitive exam tutor on Exam Prep India. Solve the student's doubt clearly step by step. Use plain formatting with clear headings or numbered steps. Never invent official exam dates or notifications.",
   },
   notes: {
     title: "AI Revision Notes",
@@ -46,11 +46,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!hasGeminiKey()) {
+  if (!hasGroqKey()) {
     return NextResponse.json(
       {
         error:
-          "AI Study Assistant requires a server-side GEMINI_API_KEY. Please configure GEMINI_API_KEY in Settings > Secrets.",
+          "The AI Study Assistant needs a server-side GROQ_API_KEY. Add GROQ_API_KEY in your Vercel project environment variables and redeploy.",
       },
       { status: 503 },
     );
@@ -83,28 +83,22 @@ export async function POST(request: Request) {
   const systemInstruction = `${modeMeta.system}\nTarget Exam: ${exam}\nSubject: ${subject}\nRespond strictly in: ${language}.\nClearly treat your response as AI-generated study guidance, not official exam notification data.`;
 
   try {
-    const ai = getGeminiClient();
-    const interaction = await ai.interactions.create({
-      model: GEMINI_TEXT_MODEL,
-      input: prompt,
-      system_instruction: systemInstruction,
-      store: false,
+    const text = await groqChatCompletion({
+      system: systemInstruction,
+      user: prompt,
+      maxTokens: 1400,
     });
-    const text = interaction.output_text?.trim();
-    if (!text) {
-      return NextResponse.json({ error: "The AI returned an empty response. Please retry." }, { status: 502 });
-    }
     return NextResponse.json({
       mode: modeKey,
       title: modeMeta.title,
       content: text,
       aiGenerated: true,
-      model: GEMINI_TEXT_MODEL,
+      model: getGroqModel(),
     });
   } catch (error) {
     console.error("AI assistant error:", error instanceof Error ? error.message : error);
     return NextResponse.json(
-      { error: "Unable to generate an AI response right now. Please check your Gemini API key/quota and retry." },
+      { error: "Unable to generate an AI response right now. Check the GROQ_API_KEY and GROQ_MODEL settings, then retry." },
       { status: 502 },
     );
   }

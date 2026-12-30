@@ -4,7 +4,6 @@ import { ExamSectionNav } from "@/components/ExamSectionNav";
 import { PageHeader } from "@/components/PageHeader";
 import { PracticeBankClient } from "@/components/PracticeBankClient";
 import { examCrumbs, examOptions, getScopedExam } from "@/lib/exam-context";
-import { SITE_NAME } from "@/lib/metadata";
 import { slugify } from "@/lib/utils";
 
 type Props = {
@@ -18,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const matched = context.config.subjects.find((s) => s.slug === subject || slugify(s.name) === subject);
   const label = matched?.name || subject.replace(/-/g, " ");
   return {
-    title: `${context.exam.short_name} ${label} Practice | ${SITE_NAME}`,
+    title: `${context.exam.short_name} ${label} Practice`,
     description: `Practice ${label} questions for ${context.exam.name} with step-by-step explanations.`,
   };
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "ExamPrep India";
+export const SITE_NAME = "Exam Prep India";
 export const SITE_TAGLINE = "Your Complete Journey to Exam Success Starts Here";
 export const SITE_DESCRIPTION =
   "Prepare for JEE, NEET, UPSC, SSC, Banking, Railway, CUET and other examinations with free mock tests, previous year papers, chapter-wise practice and detailed solutions.";

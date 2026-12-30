@@ -22,7 +22,7 @@ import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
-  title: `${SITE_NAME} | Free Mock Tests, PYQs & Exam Preparation`,
+  title: `${SITE_NAME} – Free Mock Tests, PYQs & Exam Preparation`,
   description: SITE_DESCRIPTION,
   path: "/",
 });
@@ -61,7 +61,7 @@ const HOME_FAQS = [
   },
   {
     q: "How does the AI Study Assistant work?",
-    a: "The AI Study Assistant runs securely through server-side Gemini API routes for doubt solving, revision notes, flashcards, study planning, concept explanations, answer feedback, and practice quiz generation in English or Hindi. All AI responses are clearly marked as AI-generated.",
+    a: "The AI Study Assistant runs securely through server-side Groq API routes for doubt solving, revision notes, flashcards, study planning, concept explanations, answer feedback, and practice quiz generation in English or Hindi. All AI responses are clearly marked as AI-generated.",
   },
 ];
 
@@ -484,7 +484,7 @@ export default function HomePage() {
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 dark:text-teal-400">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                Powered by server-side Gemini API
+                Powered by server-side Groq API
               </div>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                 AI Study Assistant for doubts, notes & quizzes

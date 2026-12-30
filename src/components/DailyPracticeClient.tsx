@@ -45,7 +45,6 @@ export function DailyPracticeClient({
       try {
         await addDoc(collection(db, "users", user.uid, "attempts"), {
           ownerId: user.uid,
-          type: "daily-practice",
           testId: `daily-${dateLabel}`,
           testTitle: `Daily Practice Set (${dateLabel})`,
           examSlug: "multi-exam",
@@ -56,7 +55,8 @@ export function DailyPracticeClient({
           unansweredCount,
           accuracy,
           timeTakenSeconds: 0,
-          submittedAt: serverTimestamp(),
+          attemptType: "daily",
+          createdAt: serverTimestamp(),
         });
         pushToast("Daily practice score saved to your dashboard.", "success");
       } catch (err) {

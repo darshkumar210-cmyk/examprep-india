@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { GEMINI_TEXT_MODEL, getGeminiClient, hasGeminiKey } from "@/lib/gemini";
+import { getGroqModel, groqChatCompletion, hasGroqKey } from "@/lib/groq";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 interface GeneratedQuestion {
@@ -34,6 +34,44 @@ function validateGeneratedQuestions(raw: unknown): GeneratedQuestion[] {
   return valid;
 }
 
+function extractGeneratedQuestions(text: string): GeneratedQuestion[] {
+  const cleaned = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+  const candidates: unknown[] = [];
+  try {
+    candidates.push(JSON.parse(cleaned));
+  } catch {
+    // Fall through to bracket extraction.
+  }
+  const start = cleaned.indexOf("[");
+  const end = cleaned.lastIndexOf("]");
+  if (start >= 0 && end > start) {
+    try {
+      candidates.push(JSON.parse(cleaned.slice(start, end + 1)));
+    } catch {
+      // Ignore malformed JSON fragments.
+    }
+  }
+  for (const candidate of candidates) {
+    if (Array.isArray(candidate)) {
+      const valid = validateGeneratedQuestions(candidate);
+      if (valid.length > 0) return valid;
+    } else if (candidate && typeof candidate === "object") {
+      const rec = candidate as Record<string, unknown>;
+      for (const key of ["questions", "items", "mcqs", "data"]) {
+        if (Array.isArray(rec[key])) {
+          const valid = validateGeneratedQuestions(rec[key]);
+          if (valid.length > 0) return valid;
+        }
+      }
+    }
+  }
+  return [];
+}
+
 export async function POST(request: Request) {
   const limit = rateLimit(`ai-quiz:${clientKey(request)}`, 10, 10 * 60 * 1000);
   if (!limit.ok) {
@@ -43,11 +81,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!hasGeminiKey()) {
+  if (!hasGroqKey()) {
     return NextResponse.json(
       {
         error:
-          "AI Quiz Generator requires a server-side GEMINI_API_KEY. Please configure GEMINI_API_KEY in Settings > Secrets.",
+          "The AI Quiz Generator needs a server-side GROQ_API_KEY. Add GROQ_API_KEY in your Vercel project environment variables and redeploy.",
       },
       { status: 503 },
     );
@@ -74,36 +112,20 @@ export async function POST(request: Request) {
   const count = Math.max(3, Math.min(10, Math.round(Number(body.count) || 5)));
   const language = body.language === "hi" ? "Hindi (Devanagari)" : "English";
 
-  try {
-    const ai = getGeminiClient();
-    const interaction = await ai.interactions.create({
-      model: GEMINI_TEXT_MODEL,
-      input: `Generate exactly ${count} original multiple-choice practice questions (NOT official PYQs) for ${exam} — Subject: ${subject}, Chapter: ${chapter}, Difficulty: ${difficulty}, Language: ${language}. Each question must have 4 options, a 0-indexed correctAnswer (0-3), and a concise accurate explanation.`,
-      system_instruction:
-        "You generate accurate, original exam-practice MCQs with verified solutions. Double-check every calculation and answer index before responding.",
-      store: false,
-      response_format: {
-        type: "text",
-        mime_type: "application/json",
-        schema: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              question: { type: "string" },
-              options: { type: "array", items: { type: "string" } },
-              correctAnswer: { type: "integer" },
-              explanation: { type: "string" },
-            },
-            required: ["question", "options", "correctAnswer", "explanation"],
-          },
-        },
-      },
-    });
+  const systemInstruction =
+    "You generate accurate, original exam-practice MCQs with verified solutions. Double-check every calculation and answer index before responding. Reply with a JSON object only.";
 
-    const jsonText = interaction.output_text?.trim() || "[]";
-    const parsed: unknown = JSON.parse(jsonText);
-    const questions = validateGeneratedQuestions(parsed);
+  const userPrompt = `Generate exactly ${count} original multiple-choice practice questions (NOT official PYQs) for ${exam} — Subject: ${subject}, Chapter: ${chapter}, Difficulty: ${difficulty}, Language: ${language}. Each question must have exactly 4 options, a 0-indexed correctAnswer (0-3), and a concise accurate explanation. Return JSON in this exact shape: {"questions":[{"question":"...","options":["A","B","C","D"],"correctAnswer":0,"explanation":"..."}]}. Do not use markdown or code fences.`;
+
+  try {
+    const jsonText = await groqChatCompletion({
+      system: systemInstruction,
+      user: userPrompt,
+      json: true,
+      temperature: 0.3,
+      maxTokens: 2000,
+    });
+    const questions = extractGeneratedQuestions(jsonText);
     if (questions.length === 0) {
       return NextResponse.json({ error: "Generated quiz failed validation. Please retry." }, { status: 502 });
     }
@@ -114,13 +136,14 @@ export async function POST(request: Request) {
       difficulty,
       language: body.language === "hi" ? "hi" : "en",
       aiGenerated: true,
+      model: getGroqModel(),
       label: "AI-Generated Practice Quiz (Not Official PYQ)",
       questions,
     });
   } catch (error) {
     console.error("AI quiz error:", error instanceof Error ? error.message : error);
     return NextResponse.json(
-      { error: "Unable to generate AI quiz right now. Verify GEMINI_API_KEY configuration and try again." },
+      { error: "Unable to generate an AI quiz right now. Check the GROQ_API_KEY and GROQ_MODEL settings, then retry." },
       { status: 502 },
     );
   }

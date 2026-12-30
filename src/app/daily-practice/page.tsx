@@ -3,14 +3,13 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DailyPracticeClient } from "@/components/DailyPracticeClient";
 import { PageHeader } from "@/components/PageHeader";
-import { SITE_NAME } from "@/lib/metadata";
 import { getDailyPracticeQuestions } from "@/lib/mock-engine";
 import { btnSecondary } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Daily Practice Challenge | ${SITE_NAME}`,
+  title: "Daily Practice Challenge",
   description:
     "Attempt a curated daily set of 10 competitive exam practice questions with instant accuracy scoring, detailed explanations, and dashboard tracking.",
 };

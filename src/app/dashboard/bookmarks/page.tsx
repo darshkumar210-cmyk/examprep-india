@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, deleteDoc, doc, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDocs, limit, query, where } from "firebase/firestore";
 import { Trash2 } from "lucide-react";
 import { useAuth } from "@/components/FirebaseProvider";
 import { EmptyState, Skeleton, useToast } from "@/components/ui/Primitives";
@@ -18,6 +18,7 @@ interface BookmarkDoc {
   examSlug?: string;
   subject?: string;
   href?: string;
+  createdAtMs: number;
 }
 
 export default function DashboardBookmarksPage() {
@@ -32,21 +33,23 @@ export default function DashboardBookmarksPage() {
     const q = query(
       collection(db, "users", uid, "bookmarks"),
       where("ownerId", "==", uid),
-      orderBy("createdAt", "desc"),
       limit(100),
     );
     getDocs(q)
       .then((snap) =>
         setItems(
-          snap.docs.map((d) => ({
-            id: d.id,
-            itemType: String(d.data().itemType || "question"),
-            itemId: String(d.data().itemId || ""),
-            title: String(d.data().title || "Saved item"),
-            examSlug: typeof d.data().examSlug === "string" ? d.data().examSlug : undefined,
-            subject: typeof d.data().subject === "string" ? d.data().subject : undefined,
-            href: typeof d.data().href === "string" ? d.data().href : undefined,
-          })),
+          snap.docs
+            .map((d) => ({
+              id: d.id,
+              itemType: String(d.data().itemType || "question"),
+              itemId: String(d.data().itemId || ""),
+              title: String(d.data().title || "Saved item"),
+              examSlug: typeof d.data().examSlug === "string" ? d.data().examSlug : undefined,
+              subject: typeof d.data().subject === "string" ? d.data().subject : undefined,
+              href: typeof d.data().href === "string" ? d.data().href : undefined,
+              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
+            }))
+            .sort((a, b) => b.createdAtMs - a.createdAtMs),
         ),
       )
       .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/bookmarks`))

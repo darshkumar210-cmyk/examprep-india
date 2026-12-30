@@ -8,7 +8,6 @@ import {
   doc,
   getDocs,
   limit,
-  orderBy,
   query,
   serverTimestamp,
   updateDoc,
@@ -28,6 +27,7 @@ interface StudyTask {
   targetDate?: string;
   durationMinutes?: number;
   completed: boolean;
+  createdAtMs?: number;
 }
 
 export default function StudyPlannerPage() {
@@ -47,20 +47,22 @@ export default function StudyPlannerPage() {
     const q = query(
       collection(db, "users", uid, "studyPlans"),
       where("ownerId", "==", uid),
-      orderBy("createdAt", "desc"),
       limit(100),
     );
     getDocs(q)
       .then((snap) =>
         setTasks(
-          snap.docs.map((d) => ({
-            id: d.id,
-            title: String(d.data().title || ""),
-            subject: typeof d.data().subject === "string" ? d.data().subject : undefined,
-            targetDate: typeof d.data().targetDate === "string" ? d.data().targetDate : undefined,
-            durationMinutes: typeof d.data().durationMinutes === "number" ? d.data().durationMinutes : undefined,
-            completed: Boolean(d.data().completed),
-          })),
+          snap.docs
+            .map((d) => ({
+              id: d.id,
+              title: String(d.data().title || ""),
+              subject: typeof d.data().subject === "string" ? d.data().subject : undefined,
+              targetDate: typeof d.data().targetDate === "string" ? d.data().targetDate : undefined,
+              durationMinutes: typeof d.data().durationMinutes === "number" ? d.data().durationMinutes : undefined,
+              completed: Boolean(d.data().completed),
+              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
+            }))
+            .sort((a, b) => (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0)),
         ),
       )
       .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/studyPlans`))

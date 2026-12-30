@@ -769,7 +769,18 @@ export function getDailyPracticeQuestions(count = 10): UnifiedQuestion[] {
   for (let i = 0; i < todayKey.length; i += 1) {
     seed = (seed * 31 + todayKey.charCodeAt(i)) >>> 0;
   }
-  const pool = getUnifiedQuestions({ page: 1, pageSize: 50 }).items;
+  const pool: UnifiedQuestion[] = [];
+  const seen = new Set<string>();
+  for (let page = 1; page <= 200; page += 1) {
+    const batch = getUnifiedQuestions({ page, pageSize: 50 });
+    for (const item of batch.items) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        pool.push(item);
+      }
+    }
+    if (batch.items.length < 50 || pool.length >= batch.total) break;
+  }
   if (pool.length <= count) return pool;
   const picked: UnifiedQuestion[] = [];
   const used = new Set<number>();

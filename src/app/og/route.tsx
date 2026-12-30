@@ -36,7 +36,7 @@ export function GET() {
           >
             E
           </div>
-          <div style={{ fontSize: "34px", fontWeight: 700, letterSpacing: "-0.02em" }}>ExamPrep India</div>
+          <div style={{ fontSize: "34px", fontWeight: 700, letterSpacing: "-0.02em" }}>Exam Prep India</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
