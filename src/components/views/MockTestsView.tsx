@@ -1,11 +1,13 @@
-import { CheckCircle2, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Clock, ExternalLink, ListChecks } from "lucide-react";
 import { ExamSectionNav } from "@/components/ExamSectionNav";
 import { ExamSelect } from "@/components/ExamSelect";
 import { PageHeader } from "@/components/PageHeader";
 import { examCrumbs, examOptions } from "@/lib/exam-context";
+import { getMockTestPapers } from "@/lib/mock-engine";
 import { getMockTests } from "@/lib/queries";
 import type { ExamConfig, ExamRow } from "@/lib/types";
-import { badgeClass, btnSecondary, cardClass } from "@/lib/ui";
+import { badgeClass, btnPrimary, btnSecondary, cardClass, difficultyClass } from "@/lib/ui";
 import { formatPrice } from "@/lib/utils";
 
 function splitFeatures(features: string): string[] {
@@ -25,6 +27,7 @@ export function MockTestsView({
   mode: "shared" | "scoped";
 }) {
   const mocks = getMockTests(exam.id);
+  const playablePapers = getMockTestPapers({ examSlug: exam.slug });
   const freeCount = mocks.filter((mock) => mock.price === 0).length;
 
   return (
@@ -32,8 +35,8 @@ export function MockTestsView({
       <PageHeader
         breadcrumbs={examCrumbs(exam, { label: "Mock Tests" })}
         eyebrow="Mock Tests"
-        title={`${exam.name} Mock Test Series 2027 – Free & Paid Comparison`}
-        description={`Compare mock test series for ${exam.short_name} by name, provider, price, number of tests, features and link. See which free and paid options fit your preparation.`}
+        title={`${exam.name} Mock Tests & Series Comparison`}
+        description={`Attempt free timed practice mock tests for ${exam.short_name} right here, or compare external mock test series by price, test count, and features.`}
       >
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <span className="hidden text-xs font-semibold uppercase tracking-wider text-slate-500 sm:inline dark:text-slate-400">
@@ -54,6 +57,54 @@ export function MockTestsView({
 
       <section className="py-8 sm:py-10 lg:py-12">
         <div className="wrap">
+          {playablePapers.length > 0 && (
+            <div className="mb-10">
+              <div className="max-w-3xl">
+                <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+                  Free Timed Practice Tests for {exam.short_name}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  Launch a full computer-based practice simulation with countdown timer, question palette, mark-for-review, negative marking, and instant solutions.
+                </p>
+              </div>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                {playablePapers.map((paper) => (
+                  <article key={paper.id} className={`${cardClass} flex h-full flex-col p-5`}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`${badgeClass} bg-indigo-50 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300`}>
+                        Free Practice CBT
+                      </span>
+                      <span className={`${badgeClass} ${difficultyClass(paper.difficulty)}`}>{paper.difficulty}</span>
+                    </div>
+                    <h3 className="mt-3 text-lg font-semibold text-slate-900 dark:text-white">{paper.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {paper.description}
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-1.5">
+                        <ListChecks className="h-4 w-4 text-teal-600" aria-hidden="true" />
+                        {paper.total_questions} Questions
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                        {paper.duration_minutes} Minutes
+                      </span>
+                      <span>
+                        +{paper.positive_marks} / -{paper.negative_marks} marking
+                      </span>
+                    </div>
+                    <div className="mt-auto pt-5">
+                      <Link href={`/test/${paper.slug}/instructions`} className={`${btnPrimary} w-full sm:w-auto`}>
+                        Start Test
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="max-w-3xl">
             <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               Compare mock test series for {exam.short_name}

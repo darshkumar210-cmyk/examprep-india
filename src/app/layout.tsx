@@ -2,30 +2,32 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { BackToTop } from "@/components/BackToTop";
+import { FirebaseProvider } from "@/components/FirebaseProvider";
 import { Footer } from "@/components/Footer";
-import { AccountGate } from "@/components/AccountGate";
 import { HeaderClient } from "@/components/HeaderClient";
 import { JsonLd } from "@/components/JsonLd";
+import { ToastProvider } from "@/components/ui/Primitives";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} – ${SITE_TAGLINE}`,
+    default: `${SITE_NAME} | Free Mock Tests, PYQs & Exam Preparation`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
+    "ExamPrep India",
     "competitive exams India",
-    "SSC CGL preparation",
-    "IBPS PO preparation",
-    "UPSC Civil Services",
-    "NEET UG",
-    "JEE Main",
     "free mock tests",
     "previous year questions",
-    "study plans",
+    "JEE Main",
+    "NEET UG",
+    "CUET",
+    "UPSC Civil Services",
+    "SSC CGL",
+    "IBPS PO",
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
@@ -36,20 +38,13 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} – ${SITE_TAGLINE}`,
+    title: `${SITE_NAME} | Free Mock Tests, PYQs & Exam Preparation`,
     description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: `${SITE_URL}/og`,
-        width: 1200,
-        height: 630,
-        alt: `${SITE_NAME} – ${SITE_TAGLINE}`,
-      },
-    ],
+    images: [{ url: `${SITE_URL}/og`, width: 1200, height: 630, alt: `${SITE_NAME} – ${SITE_TAGLINE}` }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} – ${SITE_TAGLINE}`,
+    title: `${SITE_NAME} | Free Mock Tests, PYQs & Exam Preparation`,
     description: SITE_DESCRIPTION,
     images: [`${SITE_URL}/og`],
   },
@@ -63,7 +58,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#4f46e5",
+  themeColor: "#3730a3",
 };
 
 const themeScript = `(function(){try{var stored=localStorage.getItem('ep-theme');var dark=stored==='dark'||(!stored&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(dark){document.documentElement.classList.add('dark');}}catch(e){}})();`;
@@ -78,7 +73,6 @@ const siteGraph = {
       name: SITE_NAME,
       description: SITE_DESCRIPTION,
       inLanguage: "en-IN",
-      publisher: { "@id": `${SITE_URL}/#organization` },
       potentialAction: {
         "@type": "SearchAction",
         target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
@@ -103,21 +97,24 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-screen flex-col bg-[#f7f9fd] text-slate-900 antialiased selection:bg-indigo-600 selection:text-white dark:bg-[#060913] dark:text-slate-100">
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased selection:bg-indigo-700 selection:text-white dark:bg-slate-950 dark:text-slate-100">
         <JsonLd data={siteGraph} />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-indigo-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
-        <HeaderClient />
-        <AccountGate />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <BackToTop />
+        <FirebaseProvider>
+          <ToastProvider>
+            <HeaderClient />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+            <BackToTop />
+          </ToastProvider>
+        </FirebaseProvider>
       </body>
     </html>
   );

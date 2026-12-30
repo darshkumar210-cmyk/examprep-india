@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { examData, findQuizSubject } from "@/lib/data/exams";
 import { SITE_URL } from "@/lib/metadata";
+import { getMockTestPapers } from "@/lib/mock-engine";
 import { getAllExams, getArticles, getPyqs } from "@/lib/queries";
 import { slugify } from "@/lib/utils";
 
@@ -18,18 +19,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entries.push({ url: `${SITE_URL}${path}`, lastModified, changeFrequency, priority });
   };
 
-  // Main tabs and key pages.
+  // Main tabs and key public pages (exclude /dashboard, /admin, /login, /signup, /api).
   add("", 1.0, "daily");
   add("/exams", 0.9);
   add("/blog", 0.8, "daily");
   add("/pyqs", 0.8);
+  add("/previous-year-papers", 0.8);
+  add("/practice", 0.8);
+  add("/daily-practice", 0.8, "daily");
+  add("/ai-study-assistant", 0.7);
   add("/quizzes", 0.8);
   add("/books", 0.7);
-  add("/mock-tests", 0.7);
+  add("/mock-tests", 0.8);
   add("/cutoffs", 0.7);
   add("/syllabus", 0.7);
   add("/study-plan", 0.7);
   add("/compare", 0.6, "monthly");
+  add("/faq", 0.5, "monthly");
   add("/about", 0.4, "monthly");
   add("/contact", 0.4, "yearly");
   add("/privacy-policy", 0.2, "yearly");
@@ -41,7 +47,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const exam of examData) {
     const base = `/exams/${exam.slug}`;
     add(base, 0.9);
-    for (const section of ["syllabus", "study-plan", "pyqs", "books", "mock-tests", "cutoffs", "quizzes"]) {
+    for (const section of [
+      "syllabus",
+      "study-plan",
+      "pyqs",
+      "previous-year-papers",
+      "practice",
+      "books",
+      "mock-tests",
+      "cutoffs",
+      "quizzes",
+    ]) {
       add(`${base}/${section}`, 0.7);
     }
 
@@ -59,6 +75,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         add(`/quizzes/${exam.slug}/${subject.slug}`, 0.5, "monthly");
       }
     }
+  }
+
+  for (const paper of getMockTestPapers()) {
+    add(`/test/${paper.slug}/instructions`, 0.6, "monthly");
   }
 
   for (const article of getArticles()) {

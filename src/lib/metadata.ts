@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "Exam Prep India";
-export const SITE_TAGLINE = "One site. Every exam. Free.";
+export const SITE_NAME = "ExamPrep India";
+export const SITE_TAGLINE = "Your Complete Journey to Exam Success Starts Here";
 export const SITE_DESCRIPTION =
-  "Free preparation for 18 Indian competitive exams: syllabus, study plans, previous year questions, book lists, mock tests, cutoffs, quizzes and expert guides.";
+  "Prepare for JEE, NEET, UPSC, SSC, Banking, Railway, CUET and other examinations with free mock tests, previous year papers, chapter-wise practice and detailed solutions.";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 

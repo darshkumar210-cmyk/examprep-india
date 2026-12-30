@@ -3,34 +3,34 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, GraduationCap, LogOut, Menu, User, X } from "lucide-react";
-import { ACCOUNT_EVENT, getInitials, getSession, signOut, type Account } from "@/lib/account";
-import { btnPrimary } from "@/lib/ui";
-import { SearchBox } from "./SearchBox";
+import { LayoutDashboard, LogOut, Menu, Shield, X } from "lucide-react";
+import { useAuth } from "@/components/FirebaseProvider";
+import { getInitials } from "@/lib/utils";
 import { ThemeToggle } from "./ThemeToggle";
 
-const primaryNav = [
+const topNav = [
   { href: "/exams", label: "Exams" },
-  { href: "/syllabus", label: "Syllabus" },
-  { href: "/pyqs", label: "PYQs" },
-  { href: "/books", label: "Books" },
   { href: "/mock-tests", label: "Mock Tests" },
-  { href: "/quizzes", label: "Quizzes" },
-  { href: "/blog", label: "Blog" },
+  { href: "/practice", label: "Practice" },
+  { href: "/previous-year-papers", label: "PYQs" },
+  { href: "/ai-study-assistant", label: "AI Assistant" },
 ];
 
-const mobileNav = [
-  { href: "/exams", label: "Exams Hub" },
-  { href: "/syllabus", label: "Syllabus" },
-  { href: "/study-plan", label: "Study Plan" },
-  { href: "/pyqs", label: "Previous Year Questions" },
-  { href: "/books", label: "Book List" },
+const drawerNav = [
+  { href: "/exams", label: "All Exams" },
   { href: "/mock-tests", label: "Mock Tests" },
+  { href: "/practice", label: "Chapter Practice" },
+  { href: "/daily-practice", label: "Daily Practice" },
+  { href: "/previous-year-papers", label: "Previous Year Papers" },
+  { href: "/syllabus", label: "Syllabus" },
+  { href: "/study-plan", label: "Study Plans" },
   { href: "/cutoffs", label: "Results & Cutoffs" },
-  { href: "/quizzes", label: "Quizzes" },
+  { href: "/books", label: "Recommended Books" },
+  { href: "/quizzes", label: "Subject Quizzes" },
+  { href: "/ai-study-assistant", label: "AI Study Assistant" },
   { href: "/compare", label: "Compare Exams" },
-  { href: "/blog", label: "Blog" },
-  { href: "/bookmarks", label: "Saved Library" },
+  { href: "/blog", label: "Preparation Blog" },
+  { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -42,52 +42,39 @@ function isActive(pathname: string, href: string): boolean {
 export function HeaderClient() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [account, setAccount] = useState<Account | null>(null);
+  const { user, profile, isAdmin, logout } = useAuth();
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    const sync = () => setAccount(getSession());
-    sync();
-    window.addEventListener(ACCOUNT_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(ACCOUNT_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
+  const hideShell = pathname.startsWith("/test/") && pathname.includes("/attempt");
+  if (hideShell) return null;
+
+  const displayName = profile?.displayName || user?.displayName || user?.email?.split("@")[0] || "Student";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 dark:border-white/[0.06] dark:bg-[#070b16]/80 dark:supports-[backdrop-filter]:bg-[#070b16]/70">
-      <div className="wrap flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="ExamPrep India home">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-indigo-600/25">
-            <GraduationCap className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="text-[17px] font-extrabold tracking-tight text-slate-900 dark:text-white">
-              ExamPrep <span className="text-gradient">India</span>
-            </span>
-            <span className="mt-0.5 hidden text-[10px] font-medium uppercase tracking-[0.13em] text-slate-500 sm:block dark:text-slate-400">
-              One site. Every exam. Free.
-            </span>
-          </span>
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90">
+      <div className="wrap flex h-16 items-center justify-between gap-8">
+        <Link
+          href="/"
+          className="shrink-0 whitespace-nowrap text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+        >
+          ExamPrep <span className="text-indigo-700 dark:text-indigo-400">India</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary navigation">
-          {primaryNav.map((item) => {
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
+          {topNav.map((item) => {
             const active = isActive(pathname, item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`shrink-0 whitespace-nowrap text-sm font-medium underline-offset-8 transition-colors hover:underline ${
                   active
-                    ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                    ? "text-indigo-700 underline decoration-indigo-600 dark:text-indigo-300"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 }`}
               >
                 {item.label}
@@ -96,69 +83,43 @@ export function HeaderClient() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden lg:block">
-            <SearchBox />
-          </div>
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
-          {account ? (
-            <div className="flex items-center gap-1.5">
-              <span
-                title={account.name}
-                className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 py-1.5 pl-1.5 pr-2.5 text-sm font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200"
+          {user ? (
+            <div className="hidden items-center gap-2 sm:flex">
+              <Link
+                href="/dashboard"
+                className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-700"
               >
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-[11px] font-bold text-white">
-                  {getInitials(account.name)}
+                <span className="grid h-6 w-6 place-items-center rounded-md bg-indigo-700 text-[11px] font-bold text-white">
+                  {getInitials(displayName)}
                 </span>
-                <span className="hidden max-w-24 truncate lg:inline">{account.name.split(" ")[0]}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => signOut()}
-                aria-label="Sign out"
-                title="Sign out"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-700"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <span>Dashboard</span>
+              </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  aria-label="Admin Console"
+                  title="Admin Console"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-amber-300 bg-amber-50 text-amber-800 transition hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                >
+                  <Shield className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           ) : (
             <Link
               href="/login"
-              aria-label="Create account or sign in"
-              title="Create account or sign in"
-              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-sm font-semibold transition ${
-                isActive(pathname, "/login")
-                  ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-700"
-              }`}
+              className="hidden h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-indigo-700 px-4 text-sm font-semibold text-white transition hover:bg-indigo-800 sm:inline-flex"
             >
-              <User className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden lg:inline">Sign in</span>
+              Sign In
             </Link>
           )}
-          <Link
-            href="/bookmarks"
-            aria-label="Saved library"
-            title="Saved library"
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
-              isActive(pathname, "/bookmarks")
-                ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
-                : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-700"
-            }`}
-          >
-            <Bookmark className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <span className="hidden md:block">
-            <Link href="/quizzes" className={`${btnPrimary} px-3.5 py-2`}>
-              Start free quiz
-            </Link>
-          </span>
 
           <button
             type="button"
             onClick={() => setMobileOpen((value) => !value)}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-indigo-300 xl:hidden dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-700"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:border-indigo-300 md:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
@@ -171,25 +132,21 @@ export function HeaderClient() {
       {mobileOpen && (
         <div
           id="mobile-menu"
-          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-slate-200/70 bg-white xl:hidden dark:border-white/[0.06] dark:bg-[#070b16]"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-slate-200 bg-white md:hidden dark:border-slate-800 dark:bg-slate-950"
         >
           <div className="wrap space-y-4 py-4">
-            <div className="lg:hidden">
-              <SearchBox fullWidth onNavigate={() => setMobileOpen(false)} />
-            </div>
-
-            <nav aria-label="Mobile navigation" className="grid gap-0.5 sm:grid-cols-2">
-              {mobileNav.map((item) => {
+            <nav aria-label="Mobile navigation" className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {drawerNav.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                       active
-                        ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300"
-                        : "text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/[0.05]"
+                        ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-900"
                     }`}
                   >
                     {item.label}
@@ -197,10 +154,51 @@ export function HeaderClient() {
                 );
               })}
             </nav>
-
-            <Link href="/quizzes" className={`${btnPrimary} w-full`}>
-              Start a free quiz
-            </Link>
+            <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+              {user ? (
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white"
+                  >
+                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                    Student Dashboard
+                  </Link>
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                    >
+                      <Shield className="h-4 w-4" aria-hidden="true" />
+                      Admin Panel
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void logout()}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/login"
+                    className="rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800 dark:border-slate-700 dark:text-slate-100"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="rounded-lg bg-indigo-700 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

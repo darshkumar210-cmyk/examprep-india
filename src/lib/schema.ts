@@ -166,4 +166,87 @@ CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON bookmarks(user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_bookmarks_user_article ON bookmarks(user_id, article_id) WHERE article_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_bookmarks_user_pyq ON bookmarks(user_id, pyq_id) WHERE pyq_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS mock_test_papers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  duration_minutes INTEGER NOT NULL,
+  positive_marks REAL NOT NULL DEFAULT 2,
+  negative_marks REAL NOT NULL DEFAULT 0.5,
+  total_questions INTEGER NOT NULL,
+  difficulty TEXT NOT NULL DEFAULT 'Moderate',
+  language TEXT NOT NULL DEFAULT 'English',
+  question_ids_json TEXT NOT NULL DEFAULT '[]',
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mock_test_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  attempt_uid TEXT NOT NULL UNIQUE,
+  test_id INTEGER NOT NULL REFERENCES mock_test_papers(id) ON DELETE CASCADE,
+  user_id TEXT,
+  user_email TEXT,
+  answers_json TEXT NOT NULL,
+  score REAL NOT NULL,
+  max_marks REAL NOT NULL,
+  correct_count INTEGER NOT NULL,
+  incorrect_count INTEGER NOT NULL,
+  unanswered_count INTEGER NOT NULL,
+  accuracy REAL NOT NULL,
+  time_taken_seconds INTEGER NOT NULL,
+  subject_breakdown_json TEXT NOT NULL,
+  submitted_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS custom_questions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  exam_slug TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  chapter TEXT NOT NULL DEFAULT 'General',
+  topic TEXT NOT NULL DEFAULT 'Core Concept',
+  difficulty TEXT NOT NULL DEFAULT 'Moderate',
+  question_type TEXT NOT NULL DEFAULT 'mcq',
+  language TEXT NOT NULL DEFAULT 'en',
+  question TEXT NOT NULL,
+  options_json TEXT NOT NULL,
+  correct_answer INTEGER NOT NULL,
+  explanation TEXT NOT NULL,
+  marks REAL NOT NULL DEFAULT 2,
+  negative_marks REAL NOT NULL DEFAULT 0.5,
+  source TEXT NOT NULL DEFAULT 'Editorial Practice Bank',
+  year INTEGER,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS question_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  question_type TEXT NOT NULL,
+  question_id TEXT NOT NULL,
+  exam_slug TEXT,
+  reason TEXT NOT NULL,
+  details TEXT,
+  reporter_uid TEXT,
+  reporter_email TEXT,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS site_announcements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  href TEXT,
+  is_verified INTEGER NOT NULL DEFAULT 0,
+  published_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_mock_papers_exam ON mock_test_papers(exam_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_mock_attempts_test ON mock_test_attempts(test_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_mock_attempts_user ON mock_test_attempts(user_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_custom_questions_exam ON custom_questions(exam_slug, subject, difficulty);
+CREATE INDEX IF NOT EXISTS idx_question_reports_status ON question_reports(status, created_at DESC);
 `;

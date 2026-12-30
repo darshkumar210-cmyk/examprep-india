@@ -1,0 +1,8 @@
+{
+  "name": "ExamPrep India",
+  "description": "Free All-India examination preparation platform with syllabus, PYQs, mock test engine, student dashboard, Gemini AI Study Assistant, and admin console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
