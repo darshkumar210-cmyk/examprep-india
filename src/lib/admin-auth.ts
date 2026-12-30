@@ -1,62 +1,60 @@
-import firebaseConfig from "../../firebase-applet-config.json";
+import { getServiceSupabase, getSupabaseUserFromToken } from "./supabase-server";
 
-export interface VerifiedFirebaseUser {
+export interface VerifiedUser {
   uid: string;
   email: string;
   emailVerified: boolean;
   displayName?: string;
 }
 
-export const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "saritak9764@gmail.com").toLowerCase();
+export const DEFAULT_ADMIN_EMAILS = ["saritak9764@gmail.com", "darshkumar210@gmail.com"];
 
-/**
- * Verifies a Firebase ID token against Google Identity Toolkit REST endpoint.
- * Works with zero IAM permissions or service account keys.
- */
-export async function verifyBearerToken(request: Request): Promise<VerifiedFirebaseUser | null> {
+export function getAdminEmailList(): string[] {
+  const raw = process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAILS.join(",");
+  return raw
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Verifies a Supabase access token (Bearer) and returns the signed-in user. */
+export async function verifyBearerToken(request: Request): Promise<VerifiedUser | null> {
   const authHeader = request.headers.get("authorization") || "";
   if (!authHeader.startsWith("Bearer ")) return null;
-  const idToken = authHeader.slice(7).trim();
-  if (!idToken || idToken.length > 4096) return null;
+  const token = authHeader.slice(7).trim();
+  if (!token || token.length > 4096) return null;
 
   try {
-    const res = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseConfig.apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
-        cache: "no-store",
-      },
-    );
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      users?: Array<{
-        localId?: string;
-        email?: string;
-        emailVerified?: boolean;
-        displayName?: string;
-      }>;
-    };
-    const user = data.users?.[0];
-    if (!user?.localId || !user?.email) return null;
+    const user = await getSupabaseUserFromToken(token);
+    if (!user?.id || !user.email) return null;
     return {
-      uid: user.localId,
+      uid: user.id,
       email: user.email.toLowerCase(),
-      emailVerified: Boolean(user.emailVerified),
-      displayName: user.displayName,
+      emailVerified: Boolean(user.email_confirmed_at || user.confirmed_at),
+      displayName: (user.user_metadata?.display_name || user.user_metadata?.full_name) as string | undefined,
     };
   } catch {
     return null;
   }
 }
 
-export function isAdminUser(user: VerifiedFirebaseUser | null): boolean {
-  if (!user || !user.emailVerified) return false;
-  return user.email.toLowerCase() === DEFAULT_ADMIN_EMAIL;
+export async function isAdminUser(user: VerifiedUser | null): Promise<boolean> {
+  if (!user) return false;
+  if (!user.emailVerified) return false;
+  if (getAdminEmailList().includes(user.email.toLowerCase())) return true;
+
+  // Also honour role = 'admin' set directly in Supabase profiles.
+  const service = getServiceSupabase();
+  if (!service) return false;
+  try {
+    const { data } = await service.from("profiles").select("role").eq("id", user.uid).maybeSingle();
+    return data?.role === "admin";
+  } catch {
+    return false;
+  }
 }
 
-export async function requireAdmin(request: Request): Promise<VerifiedFirebaseUser | null> {
+export async function requireAdmin(request: Request): Promise<VerifiedUser | null> {
   const user = await verifyBearerToken(request);
-  return isAdminUser(user) ? user : null;
+  return (await isAdminUser(user)) ? user : null;
 }

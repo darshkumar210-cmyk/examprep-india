@@ -57,7 +57,7 @@ const HOME_FAQS = [
   },
   {
     q: "How does the Student Dashboard save my progress?",
-    a: "When you sign in with your Google account or email via Firebase Authentication, your bookmarks, mock test attempt history, study planner goals, and exam preferences sync securely to your private account.",
+    a: "When you sign in with your Google account or email, your bookmarks, mock test attempt history, study planner goals, and exam preferences sync securely to your private account in Supabase.",
   },
   {
     q: "How does the AI Study Assistant work?",
@@ -82,92 +82,170 @@ export default function HomePage() {
       {/* 1. Navbar rendered in layout.tsx */}
 
       {/* 2. Hero Section */}
-      <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60">
-        <div className="wrap py-14 sm:py-20 lg:py-24">
-          <div className="grid items-stretch gap-12 lg:grid-cols-12">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-teal-50 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
+        <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true" />
+        <div className="wrap relative py-14 sm:py-20 lg:py-24">
+          <div className="grid items-stretch gap-10 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-7">
-              <p className="text-sm font-medium text-teal-700 dark:text-teal-400">
-                All-India Competitive Examination Platform
+              <p className="inline-flex w-fit items-center gap-2 rounded-full border border-indigo-200 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm backdrop-blur dark:border-indigo-800 dark:bg-slate-900/80 dark:text-indigo-300">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Free forever · {stats.exams} exam hubs · Updated for 2027
               </p>
-              <h1 className="mt-3 max-w-2xl text-balance text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.35rem] dark:text-white">
-                Your Complete Journey to Exam Success Starts Here
+              <h1 className="mt-5 max-w-2xl text-balance text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.5rem] dark:text-white">
+                Crack your exam with <span className="text-gradient">free mocks, PYQs</span> and smart practice
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                Prepare smarter with free mock tests, previous year questions, chapter-wise practice, detailed
-                solutions, and personalized study tools.
+                Timed mock tests, previous year question practice, chapter-wise drills, detailed solutions, and a
+                personal dashboard that tracks your progress across every subject.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/exams" className={`${btnPrimary} px-6 py-3 text-sm`}>
-                  Explore Exams
+                <Link href="/mock-tests" className={`${btnPrimary} px-6 py-3 text-sm shadow-lg shadow-indigo-700/20`}>
+                  Start a Free Mock Test
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link href="/practice" className={`${btnSecondary} px-6 py-3 text-sm`}>
-                  Start Free Practice
+                <Link href="/exams" className={`${btnSecondary} px-6 py-3 text-sm`}>
+                  Explore {stats.exams} Exams
                 </Link>
               </div>
-              <dl className="mt-10 grid max-w-xl grid-cols-2 gap-6 border-t border-slate-200 pt-6 sm:grid-cols-4 dark:border-slate-800">
-                <div>
+              <dl className="mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-xl border border-slate-200 bg-white/80 p-3.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
                   <dt className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{stats.exams}</dt>
-                  <dd className="text-xs text-slate-500 dark:text-slate-400">Exam hubs</dd>
+                  <dd className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Exam hubs</dd>
                 </div>
-                <div>
-                  <dt className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{stats.quizQuestions + stats.pyqs}</dt>
-                  <dd className="text-xs text-slate-500 dark:text-slate-400">Practice items</dd>
+                <div className="rounded-xl border border-slate-200 bg-white/80 p-3.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+                  <dt className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                    {stats.quizQuestions + stats.pyqs}
+                  </dt>
+                  <dd className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Practice items</dd>
                 </div>
-                <div>
+                <div className="rounded-xl border border-slate-200 bg-white/80 p-3.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
                   <dt className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{stats.quizzes}</dt>
-                  <dd className="text-xs text-slate-500 dark:text-slate-400">Subject quizzes</dd>
+                  <dd className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Subject quizzes</dd>
                 </div>
-                <div>
+                <div className="rounded-xl border border-slate-200 bg-white/80 p-3.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
                   <dt className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{stats.studyPlanWeeks}</dt>
-                  <dd className="text-xs text-slate-500 dark:text-slate-400">Study weeks</dd>
+                  <dd className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Study weeks</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:col-span-5 dark:border-slate-800 dark:bg-slate-950">
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-indigo-900/5 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Jump directly to your preparation workspace
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Jump into your preparation workspace
                 </h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  Every test, solution, and study tool is wired to live data.
+                  Every test, solution, and study tool opens in one click.
                 </p>
                 <div className="mt-5 space-y-2.5">
-                  <Link
-                    href="/mock-tests"
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-900 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
-                  >
-                    <span>Take a timed mock test</span>
-                    <ArrowRight className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/daily-practice"
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-900 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
-                  >
-                    <span>Solve today’s daily practice set</span>
-                    <ArrowRight className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/ai-study-assistant"
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-900 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
-                  >
-                    <span>Open AI Study Assistant</span>
-                    <ArrowRight className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/dashboard"
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-900 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
-                  >
-                    <span>View student dashboard</span>
-                    <ArrowRight className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                  </Link>
+                  {[
+                    {
+                      href: "/mock-tests",
+                      label: "Take a timed mock test",
+                      note: "Full mocks, grand tests & sectionals",
+                      icon: FileQuestion,
+                      tone: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+                    },
+                    {
+                      href: "/previous-year-papers",
+                      label: "Solve PYQ practice sets",
+                      note: "Year-wise and subject-wise questions",
+                      icon: BookOpen,
+                      tone: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+                    },
+                    {
+                      href: "/daily-practice",
+                      label: "Today’s daily practice set",
+                      note: "10 mixed questions every day",
+                      icon: CalendarCheck2,
+                      tone: "bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300",
+                    },
+                    {
+                      href: "/ai-study-assistant",
+                      label: "Open AI Study Assistant",
+                      note: "Doubts, notes, flashcards & quizzes",
+                      icon: Sparkles,
+                      tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+                    },
+                    {
+                      href: "/dashboard",
+                      label: "View student dashboard",
+                      note: "History, analytics & study planner",
+                      icon: Target,
+                      tone: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+                    },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 transition hover:border-indigo-400 hover:bg-white hover:shadow-sm dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-indigo-600 dark:hover:bg-slate-900"
+                    >
+                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${item.tone}`}>
+                        <item.icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-slate-900 dark:text-white">{item.label}</span>
+                        <span className="block text-xs text-slate-500 dark:text-slate-400">{item.note}</span>
+                      </span>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-600"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
                 </div>
               </div>
               <p className="mt-6 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Independent study platform. Always confirm official dates and notices on conducting-body websites.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2b. All study tools */}
+      <section className="border-b border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-slate-900/40">
+        <div className="wrap">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+                Everything you need to prepare
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                Free study tools for every stage of your preparation, from syllabus to final revision.
+              </p>
+            </div>
+            <Link href="/exams" className="text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
+              Browse exam hubs
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { href: "/mock-tests", label: "Mock Tests", desc: "Timed CBT papers with instant scoring", icon: FileQuestion },
+              { href: "/previous-year-papers", label: "Previous Year Papers", desc: "Year-wise PYQ practice with solutions", icon: BookOpen },
+              { href: "/practice", label: "Chapter Practice", desc: "Filter by exam, subject and difficulty", icon: Layers },
+              { href: "/daily-practice", label: "Daily Practice", desc: "Fresh mixed 10-question set daily", icon: CalendarCheck2 },
+              { href: "/syllabus", label: "Syllabus", desc: "Topic-wise syllabus for 18 exams", icon: Target },
+              { href: "/study-plan", label: "Study Plans", desc: "Week-by-week plans with PDF export", icon: Clock },
+              { href: "/cutoffs", label: "Cutoffs & Books", desc: "Previous cutoffs and book lists", icon: BarChart3 },
+              { href: "/ai-study-assistant", label: "AI Assistant", desc: "Doubt solving, notes and quiz maker", icon: Sparkles },
+            ].map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className={`${cardClass} group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:hover:border-indigo-600`}
+              >
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  <tool.icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-300">
+                    {tool.label}
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{tool.desc}</span>
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -297,7 +375,7 @@ export default function HomePage() {
                 Free mock tests
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Full exam-style simulation with countdown timer, question palette, mark for review, and server-side scoring.
+                Full exam-style simulation with countdown timer, question palette, mark for review, negative marking, and server-side scoring. Includes full mocks, grand tests, speed drills and subject-wise sectional tests.
               </p>
             </div>
             <Link href="/mock-tests" className="text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300">

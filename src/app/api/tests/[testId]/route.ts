@@ -4,6 +4,7 @@ import {
   getMockTestPaperByIdOrSlug,
   getMockTestPublicQuestions,
 } from "@/lib/mock-engine";
+import { getServiceSupabase } from "@/lib/supabase-server";
 
 type Context = { params: Promise<{ testId: string }> };
 
@@ -14,6 +15,18 @@ export async function GET(request: Request, context: Context) {
     const attemptUid = searchParams.get("attempt");
 
     if (attemptUid) {
+      // Prefer the durable Supabase copy because serverless instances do not share SQLite writes.
+      const service = getServiceSupabase();
+      if (service) {
+        const { data } = await service
+          .from("mock_attempts")
+          .select("result")
+          .eq("attempt_uid", attemptUid)
+          .maybeSingle();
+        if (data?.result) {
+          return NextResponse.json({ result: data.result });
+        }
+      }
       const result = getMockAttemptResultByUid(attemptUid);
       if (!result) {
         return NextResponse.json({ error: "Attempt result not found." }, { status: 404 });

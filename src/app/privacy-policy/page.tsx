@@ -7,7 +7,7 @@ import { cardClass } from "@/lib/ui";
 export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "Read the Exam Prep India Privacy Policy. Learn what information we collect, how Firebase sign-in, Firestore, Groq AI and local storage work, how we protect your data, and the choices you have.",
+    "Read the Exam Prep India Privacy Policy. Learn what information we collect, how Supabase sign-in, database storage, Groq AI and local storage work, how we protect your data, and the choices you have.",
   path: "/privacy-policy",
   keywords: ["Exam Prep India privacy policy", "privacy", "cookies", "personal data"],
 });
@@ -44,15 +44,15 @@ export default function PrivacyPolicyPage() {
               </p>
               <ul>
                 <li>
-                  <strong>Account details:</strong> sign-in is handled by Google Firebase Authentication. If you sign in
-                  with Google, we receive your name, email address, profile photo URL and a Firebase user ID. If
-                  email/password sign-in is enabled, Firebase stores your email address and a protected password
+                  <strong>Account details:</strong> sign-in is handled by Supabase Authentication. If you sign in
+                  with Google, we receive your name, email address, profile photo URL and a Supabase user ID. If
+                  email/password sign-in is used, Supabase stores your email address and a protected password
                   credential; we never see or store your password in plain text.
                 </li>
                 <li>
                   <strong>Dashboard data:</strong> your selected exams, bookmarks, mock test attempts, daily practice
-                  scores, study planner tasks, preferences and notifications are stored in Google Cloud Firestore under
-                  your account ID, so they can sync across devices.
+                  scores, study planner tasks, preferences and notifications are stored in our Supabase Postgres database
+                  under your account ID, protected by row level security, so they can sync across devices.
                 </li>
                 <li>
                   <strong>AI Study Assistant inputs:</strong> when you use an AI tool, your prompt, target exam, subject
@@ -95,7 +95,7 @@ export default function PrivacyPolicyPage() {
               <h2>4. Cookies and local storage</h2>
               <ul>
                 <li>
-                  <strong>Sign-in session:</strong> Firebase Authentication keeps a session token in your browser so you
+                  <strong>Sign-in session:</strong> Supabase Authentication keeps a session token in your browser so you
                   stay signed in.
                 </li>
                 <li>
@@ -119,8 +119,8 @@ export default function PrivacyPolicyPage() {
                   our behalf.
                 </li>
                 <li>
-                  <strong>Firebase:</strong> Google Firebase Authentication handles sign-in, and Google Cloud Firestore
-                  stores your dashboard data.
+                  <strong>Supabase:</strong> Supabase Authentication handles sign-in, and Supabase Postgres stores your
+                  dashboard data.
                 </li>
                 <li>
                   <strong>Groq:</strong> AI Study Assistant prompts are processed by Groq to produce a response.
@@ -135,7 +135,7 @@ export default function PrivacyPolicyPage() {
               <p>
                 We use reasonable technical and organisational measures to protect data, including encrypted
                 connections in production. No method of storage or transfer is fully secure, so we cannot guarantee
-                absolute security. Account and dashboard data stays in Firestore until you ask us to delete it. Contact
+                absolute security. Account and dashboard data stays in Supabase until you ask us to delete it. Contact
                 messages are kept for up to 24 months. Newsletter records are kept until you ask us to remove them.
                 Local browser data stays on your device until you clear it.
               </p>

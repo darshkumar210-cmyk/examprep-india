@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Eye, RefreshCw } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { ErrorState, Skeleton, useToast } from "@/components/ui/Primitives";
 import { badgeClass, btnSecondary, cardClass } from "@/lib/ui";
 

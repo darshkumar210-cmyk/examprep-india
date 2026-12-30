@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Plus } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { ErrorState, Skeleton, useToast } from "@/components/ui/Primitives";
 import { btnPrimary, cardClass, inputClass, labelClass } from "@/lib/ui";
 

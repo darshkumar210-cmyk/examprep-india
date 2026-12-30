@@ -4,46 +4,47 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { useToast } from "@/components/ui/Primitives";
 import { btnPrimary, inputClass, labelClass } from "@/lib/ui";
 
-function mapFirebaseError(error: unknown): string {
+function mapAuthError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
-  if (message.includes("auth/operation-not-allowed")) {
-    return "Email/Password sign-in is not yet enabled in Firebase Console. Enable Email/Password under Authentication → Sign-in method, or continue with Google Sign-In.";
-  }
-  if (message.includes("auth/operation-not-allowed")) {
-    return "Email/Password sign-in is not yet enabled in Firebase Console. Enable it under Authentication → Sign-in method, or continue with Google Sign-In.";
-  }
-  if (message.includes("auth/unauthorized-domain")) {
-    return "This domain is not allowed for sign-in yet. Add it under Authentication → Settings → Authorized domains in Firebase Console.";
-  }
-  if (message.includes("auth/popup-blocked")) {
-    return "Your browser blocked the sign-in popup. Allow popups for this site and try again.";
-  }
-  if (message.includes("auth/popup-closed-by-user")) {
-    return "Sign-in window was closed before finishing.";
-  }
-  if (message.includes("auth/invalid-api-key")) {
-    return "Firebase is not configured correctly. Check firebase-applet-config.json.";
-  }
-  if (message.includes("auth/invalid-credential") || message.includes("auth/wrong-password") || message.includes("auth/user-not-found")) {
+  const lower = message.toLowerCase();
+  if (lower.includes("invalid login credentials")) {
     return "Invalid email or password. Please try again.";
   }
-  if (message.includes("auth/email-already-in-use")) {
+  if (lower.includes("email not confirmed")) {
+    return "Please confirm your email with the link we sent, then sign in again.";
+  }
+  if (lower.includes("user already registered") || lower.includes("already been registered")) {
     return "An account with this email already exists. Please sign in instead.";
   }
-  if (message.includes("auth/weak-password")) {
+  if (lower.includes("password should be") || lower.includes("password is too short")) {
     return "Password must be at least 6 characters long.";
   }
-  if (message.includes("auth/network-request-failed")) {
+  if (lower.includes("unable to validate email") || lower.includes("invalid email")) {
+    return "Please enter a valid email address.";
+  }
+  if (lower.includes("rate limit") || lower.includes("too many")) {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+  if (lower.includes("provider is not enabled")) {
+    return "Google sign-in is not enabled yet in Supabase Authentication → Providers.";
+  }
+  if (lower.includes("redirect") && lower.includes("url")) {
+    return "This domain is not allowed for sign-in yet. Add it under Supabase Authentication → URL Configuration.";
+  }
+  if (lower.includes("not configured")) {
+    return "Supabase is not configured yet. Add the Supabase URL and anon key to the environment.";
+  }
+  if (lower.includes("network") || lower.includes("fetch")) {
     return "Network error. Check your internet connection and retry.";
   }
-  return "Authentication failed. Please try again.";
+  return message || "Authentication failed. Please try again.";
 }
 
-export function FirebaseAuthCard({ mode }: { mode: "login" | "signup" }) {
+export function AuthCard({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const { signInWithGoogle, loginWithEmail, signupWithEmail, user } = useAuth();
   const { pushToast } = useToast();
@@ -53,6 +54,7 @@ export function FirebaseAuthCard({ mode }: { mode: "login" | "signup" }) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   if (user) {
     return (
@@ -69,14 +71,12 @@ export function FirebaseAuthCard({ mode }: { mode: "login" | "signup" }) {
 
   async function handleGoogle() {
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
       await signInWithGoogle();
-      pushToast("Signed in with Google.", "success");
-      router.push("/dashboard");
     } catch (err) {
-      setError(mapFirebaseError(err));
-    } finally {
+      setError(mapAuthError(err));
       setLoading(false);
     }
   }
@@ -84,6 +84,7 @@ export function FirebaseAuthCard({ mode }: { mode: "login" | "signup" }) {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    setNotice(null);
     if (mode === "signup" && name.trim().length < 2) {
       setError("Please enter your full name.");
       return;
@@ -99,15 +100,20 @@ export function FirebaseAuthCard({ mode }: { mode: "login" | "signup" }) {
     setLoading(true);
     try {
       if (mode === "signup") {
-        await signupWithEmail(name, email, password);
-        pushToast("Account created! Verification email sent.", "success");
+        const result = await signupWithEmail(name, email, password);
+        if (result.needsConfirmation) {
+          setNotice("Account created. Open the confirmation link in your email, then sign in.");
+          setLoading(false);
+          return;
+        }
+        pushToast("Account created. Welcome!", "success");
       } else {
         await loginWithEmail(email, password);
         pushToast("Welcome back!", "success");
       }
       router.push("/dashboard");
     } catch (err) {
-      setError(mapFirebaseError(err));
+      setError(mapAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -122,6 +128,14 @@ export function FirebaseAuthCard({ mode }: { mode: "login" | "signup" }) {
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>{error}</p>
+        </div>
+      )}
+      {notice && (
+        <div
+          role="status"
+          className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200"
+        >
+          {notice}
         </div>
       )}
 
@@ -223,7 +237,7 @@ export function FirebaseAuthCard({ mode }: { mode: "login" | "signup" }) {
           </>
         ) : (
           <>
-            New to ExamPrep India?{" "}
+            New to Exam Prep India?{" "}
             <Link href="/signup" className="font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
               Create free account
             </Link>

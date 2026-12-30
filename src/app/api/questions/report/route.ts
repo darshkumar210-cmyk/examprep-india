@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyBearerToken } from "@/lib/admin-auth";
 import { addQuestionReport } from "@/lib/mock-engine";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { getServiceSupabase } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
   const limit = rateLimit(`report:${clientKey(request)}`, 10, 10 * 60 * 1000);
@@ -38,6 +39,29 @@ export async function POST(request: Request) {
   const user = await verifyBearerToken(request);
 
   try {
+    const service = getServiceSupabase();
+    if (service) {
+      const { data, error } = await service
+        .from("question_reports")
+        .insert({
+          question_type: questionType.slice(0, 40),
+          question_id: questionId,
+          exam_slug: examSlug ? examSlug.slice(0, 80) : null,
+          reason: reason.slice(0, 100),
+          details: details ? details.slice(0, 600) : null,
+          reporter_uid: user?.uid ?? null,
+          reporter_email: user?.email ?? null,
+        })
+        .select("id")
+        .single();
+      if (!error && data?.id) {
+        return NextResponse.json(
+          { ok: true, id: data.id, message: "Report recorded for editorial review." },
+          { status: 201 },
+        );
+      }
+    }
+
     const id = addQuestionReport({
       questionType,
       questionId,

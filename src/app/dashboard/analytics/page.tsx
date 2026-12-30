@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, limit, query, where } from "firebase/firestore";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import { btnPrimary, cardClass } from "@/lib/ui";
 
 interface StatAttempt {
@@ -28,30 +26,31 @@ export default function DashboardAnalyticsPage() {
 
   useEffect(() => {
     if (!authReady || !uid) return;
-    const q = query(
-      collection(db, "users", uid, "attempts"),
-      where("ownerId", "==", uid),
-      limit(50),
-    );
-    getDocs(q)
-      .then((snap) =>
+    let active = true;
+    supabase
+      .from("attempts")
+      .select("test_title, score, max_marks, correct_count, incorrect_count, unanswered_count, accuracy, created_at")
+      .order("created_at", { ascending: false })
+      .limit(50)
+      .then(({ data }) => {
+        if (!active) return;
         setAttempts(
-          snap.docs
-            .map((d) => ({
-              testTitle: String(d.data().testTitle || "Test"),
-              score: Number(d.data().score ?? 0),
-              maxMarks: Number(d.data().maxMarks ?? 1),
-              correctCount: Number(d.data().correctCount ?? 0),
-              incorrectCount: Number(d.data().incorrectCount ?? 0),
-              unansweredCount: Number(d.data().unansweredCount ?? 0),
-              accuracy: Number(d.data().accuracy ?? 0),
-              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
-            }))
-            .sort((a, b) => b.createdAtMs - a.createdAtMs),
-        ),
-      )
-      .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/attempts`))
-      .finally(() => setLoading(false));
+          (data ?? []).map((row) => ({
+            testTitle: String(row.test_title || "Test"),
+            score: Number(row.score ?? 0),
+            maxMarks: Number(row.max_marks ?? 1),
+            correctCount: Number(row.correct_count ?? 0),
+            incorrectCount: Number(row.incorrect_count ?? 0),
+            unansweredCount: Number(row.unanswered_count ?? 0),
+            accuracy: Number(row.accuracy ?? 0),
+            createdAtMs: row.created_at ? new Date(row.created_at).getTime() : 0,
+          })),
+        );
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [authReady, uid]);
 
   const totalCorrect = attempts.reduce((s, a) => s + a.correctCount, 0);

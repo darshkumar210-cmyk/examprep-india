@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { ErrorState, Skeleton } from "@/components/ui/Primitives";
 import { badgeClass, cardClass } from "@/lib/ui";
 

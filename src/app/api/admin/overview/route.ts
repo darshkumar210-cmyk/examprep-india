@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminAnalytics, getMockTestPapers } from "@/lib/mock-engine";
 import { getAllExams } from "@/lib/queries";
+import { getServiceSupabase } from "@/lib/supabase-server";
 
 export async function GET(request: Request) {
   const admin = await requireAdmin(request);
@@ -12,6 +13,25 @@ export async function GET(request: Request) {
     const analytics = getAdminAnalytics();
     const exams = getAllExams();
     const mockPapers = getMockTestPapers({ includeInactive: true });
+
+    // Question reports live in Supabase so they survive serverless instances.
+    const service = getServiceSupabase();
+    if (service) {
+      try {
+        const { data } = await service
+          .from("question_reports")
+          .select("id, question_type, question_id, exam_slug, reason, details, reporter_uid, reporter_email, status, created_at")
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (data) {
+          analytics.openReports = data.filter((row) => row.status !== "resolved");
+          analytics.counts.openReports = analytics.openReports.length;
+        }
+      } catch {
+        // Keep SQLite fallback numbers.
+      }
+    }
+
     return NextResponse.json({
       adminEmail: admin.email,
       analytics,

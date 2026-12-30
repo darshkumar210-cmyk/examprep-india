@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FirebaseAuthCard } from "@/components/FirebaseAuthCard";
+import { AuthCard } from "@/components/AuthCard";
 import { PageHeader } from "@/components/PageHeader";
 import { pageMetadata } from "@/lib/metadata";
 import { cardClass } from "@/lib/ui";
@@ -25,7 +25,7 @@ export default function SignupPage() {
       <section className="py-10">
         <div className="wrap">
           <div className={`${cardClass} mx-auto max-w-lg p-6 sm:p-8`}>
-            <FirebaseAuthCard mode="signup" />
+            <AuthCard mode="signup" />
           </div>
         </div>
       </section>

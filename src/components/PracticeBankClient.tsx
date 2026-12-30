@@ -1,12 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { Bookmark, Flag, Loader2, Search, Shuffle } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { EmptyState, ErrorState, Modal, Pagination, Skeleton, useToast } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import type { UnifiedQuestion } from "@/lib/mock-engine";
 import { btnPrimary, btnSecondary, cardClass, inputClass, labelClass } from "@/lib/ui";
 
@@ -90,19 +88,22 @@ export function PracticeBankClient({
       return;
     }
     try {
-      await addDoc(collection(db, "users", user.uid, "bookmarks"), {
-        ownerId: user.uid,
-        itemType: "question",
-        itemId: q.id.slice(0, 128),
-        title: q.question.slice(0, 220),
-        examSlug: q.examSlug.slice(0, 80),
-        subject: q.subject.slice(0, 80),
-        href: `/practice?exam=${q.examSlug}`,
-        createdAt: serverTimestamp(),
-      });
+      const { error } = await supabase.from("bookmarks").upsert(
+        {
+          user_id: user.uid,
+          item_type: "question",
+          item_id: q.id.slice(0, 128),
+          title: q.question.slice(0, 220),
+          exam_slug: q.examSlug.slice(0, 80),
+          subject: q.subject.slice(0, 80),
+          href: `/practice?exam=${q.examSlug}`,
+        },
+        { onConflict: "user_id,item_type,item_id" },
+      );
+      if (error) throw error;
       pushToast("Saved to your dashboard bookmarks.", "success");
     } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}/bookmarks`);
+      pushToast(err instanceof Error ? err.message : "Could not save bookmark.", "error");
     }
   }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { FirebaseAuthCard } from "@/components/FirebaseAuthCard";
+import { AuthCard } from "@/components/AuthCard";
 import { PageHeader } from "@/components/PageHeader";
 import { pageMetadata } from "@/lib/metadata";
 import { cardClass } from "@/lib/ui";
@@ -28,7 +28,7 @@ export default function LoginPage() {
         <div className="wrap">
           <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className={`${cardClass} p-6 sm:p-8`}>
-              <FirebaseAuthCard mode="login" />
+              <AuthCard mode="login" />
             </div>
             <aside className="space-y-4">
               <div className={`${cardClass} p-5`}>
@@ -46,7 +46,7 @@ export default function LoginPage() {
                   Privacy & security
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Authentication is managed by Firebase Auth. ExamPrep India never stores passwords manually. Read our{" "}
+                  Authentication is managed by Supabase Auth. ExamPrep India never stores passwords manually. Read our{" "}
                   <Link href="/privacy-policy" className="font-medium text-indigo-700 underline dark:text-indigo-300">
                     Privacy Policy
                   </Link>

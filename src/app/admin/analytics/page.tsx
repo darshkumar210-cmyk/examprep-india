@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { ErrorState, Skeleton } from "@/components/ui/Primitives";
 import { cardClass } from "@/lib/ui";
 

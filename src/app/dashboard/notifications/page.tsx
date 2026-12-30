@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, doc, getDocs, limit, query, updateDoc, where } from "firebase/firestore";
 import { Check } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import { cardClass } from "@/lib/ui";
 
 interface NotificationDoc {
@@ -27,37 +25,36 @@ export default function DashboardNotificationsPage() {
 
   useEffect(() => {
     if (!authReady || !uid) return;
-    const q = query(
-      collection(db, "users", uid, "notifications"),
-      where("ownerId", "==", uid),
-      limit(30),
-    );
-    getDocs(q)
-      .then((snap) =>
+    let active = true;
+    supabase
+      .from("notifications")
+      .select("id, title, message, href, read, created_at")
+      .order("created_at", { ascending: false })
+      .limit(30)
+      .then(({ data }) => {
+        if (!active) return;
         setItems(
-          snap.docs
-            .map((d) => ({
-              id: d.id,
-              title: String(d.data().title || "Update"),
-              message: String(d.data().message || ""),
-              href: typeof d.data().href === "string" ? d.data().href : undefined,
-              read: Boolean(d.data().read),
-              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
-            }))
-            .sort((a, b) => b.createdAtMs - a.createdAtMs),
-        ),
-      )
-      .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/notifications`))
-      .finally(() => setLoading(false));
+          (data ?? []).map((row) => ({
+            id: String(row.id),
+            title: String(row.title || "Update"),
+            message: String(row.message || ""),
+            href: row.href || undefined,
+            read: Boolean(row.read),
+            createdAtMs: row.created_at ? new Date(row.created_at).getTime() : 0,
+          })),
+        );
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [authReady, uid]);
 
   async function markRead(id: string) {
     if (!uid) return;
-    try {
-      await updateDoc(doc(db, "users", uid, "notifications", id), { read: true });
+    const { error } = await supabase.from("notifications").update({ read: true }).eq("id", id);
+    if (!error) {
       setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `users/${uid}/notifications/${id}`);
     }
   }
 
@@ -75,7 +72,7 @@ export default function DashboardNotificationsPage() {
       ) : items.length === 0 ? (
         <EmptyState
           title="You are all caught up"
-          description="New updates related to your ExamPrep India account will appear here."
+          description="New updates related to your Exam Prep India account will appear here."
         />
       ) : (
         <div className="space-y-3">

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyBearerToken } from "@/lib/admin-auth";
 import { getMockTestPaperByIdOrSlug, scoreAndPersistMockAttempt } from "@/lib/mock-engine";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { getServiceSupabase } from "@/lib/supabase-server";
 
 type Context = { params: Promise<{ testId: string }> };
 
@@ -65,6 +66,43 @@ export async function POST(request: Request, context: Context) {
       answers: sanitizedAnswers,
       timeTakenSeconds,
     });
+
+    // Durable result storage and student history in Supabase (best effort).
+    const service = getServiceSupabase();
+    if (service) {
+      try {
+        await service.from("mock_attempts").upsert(
+          {
+            attempt_uid: rawUid,
+            test_id: paper.id,
+            test_slug: paper.slug,
+            user_id: verifiedUser?.uid ?? null,
+            user_email: verifiedUser?.email ?? null,
+            result,
+          },
+          { onConflict: "attempt_uid" },
+        );
+        if (verifiedUser && !duplicate) {
+          await service.from("attempts").insert({
+            user_id: verifiedUser.uid,
+            test_id: String(paper.id),
+            test_title: result.testTitle.slice(0, 200),
+            exam_slug: result.examSlug.slice(0, 80),
+            score: result.score,
+            max_marks: result.maxMarks,
+            correct_count: result.correctCount,
+            incorrect_count: result.incorrectCount,
+            unanswered_count: result.unansweredCount,
+            accuracy: result.accuracy,
+            time_taken_seconds: result.timeTakenSeconds,
+            attempt_type: "mock",
+          });
+        }
+      } catch (persistError) {
+        console.error("Mock attempt Supabase sync failed:", persistError instanceof Error ? persistError.message : persistError);
+      }
+    }
+
     return NextResponse.json({ result, duplicate }, { status: duplicate ? 200 : 201 });
   } catch (error) {
     console.error("POST /api/tests/[testId]/submit failed:", error instanceof Error ? error.message : error);

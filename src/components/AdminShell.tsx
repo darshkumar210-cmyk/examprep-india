@@ -14,7 +14,7 @@ import {
   ShieldAlert,
   Users,
 } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { Skeleton } from "@/components/ui/Primitives";
 import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 

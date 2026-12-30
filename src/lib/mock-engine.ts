@@ -1,6 +1,7 @@
 import { getDb, nowIso } from "./db";
 import type { ExamRow } from "./types";
 import { getAllExams, getExamBySlug } from "./queries";
+import { slugify } from "./utils";
 
 export interface MockTestPaper {
   id: number;
@@ -114,12 +115,6 @@ export function ensureMockTestPapers(): void {
   const db = getDb();
   if (mockSeededInMemory) return;
 
-  const existing = db.prepare("SELECT COUNT(*) AS count FROM mock_test_papers").get() as { count: number };
-  if (existing.count > 0) {
-    mockSeededInMemory = true;
-    return;
-  }
-
   const exams = getAllExams();
   const insert = db.prepare(
     `INSERT OR IGNORE INTO mock_test_papers
@@ -133,49 +128,96 @@ export function ensureMockTestPapers(): void {
     for (const exam of exams) {
       const qRows = db
         .prepare(
-          `SELECT qq.id FROM quiz_questions qq
+          `SELECT qq.id, q.subject FROM quiz_questions qq
            JOIN quizzes q ON q.id = qq.quiz_id
            WHERE q.exam_id = ?
            ORDER BY qq.id ASC`,
         )
-        .all(exam.id) as Array<{ id: number }>;
+        .all(exam.id) as Array<{ id: number; subject: string }>;
 
       const allIds = qRows.map((row) => row.id);
       if (allIds.length === 0) continue;
 
-      // Full-length practice mock (up to 30 real questions from the bank)
+      const addPaper = (
+        slug: string,
+        title: string,
+        description: string,
+        ids: number[],
+        minutes: number,
+        difficulty: string,
+      ) => {
+        insert.run(
+          slug,
+          exam.id,
+          title,
+          description,
+          minutes,
+          2,
+          0.5,
+          ids.length,
+          difficulty,
+          "English",
+          JSON.stringify(ids),
+          now,
+        );
+      };
+
+      // Full-length practice mock (up to 30 questions from the bank)
       const fullIds = allIds.slice(0, Math.min(30, allIds.length));
-      insert.run(
+      addPaper(
         `${exam.slug}-full-practice-mock`,
-        exam.id,
         `${exam.short_name} Full Practice Mock Test`,
         `Practice simulation built from the ${exam.name} editorial question bank covering all core subjects with negative marking.`,
+        fullIds,
         Math.max(15, Math.min(60, Math.round(fullIds.length * 1.2))),
-        2,
-        0.5,
-        fullIds.length,
         exam.difficulty_level || "Moderate",
-        "English",
-        JSON.stringify(fullIds),
-        now,
       );
 
       // Quick 10-question speed drill
       const drillIds = allIds.slice(0, Math.min(10, allIds.length));
       if (drillIds.length >= 5) {
-        insert.run(
+        addPaper(
           `${exam.slug}-speed-drill`,
-          exam.id,
           `${exam.short_name} Speed Drill (10 Questions)`,
           `Focused 10-question timed drill for daily revision and accuracy training in ${exam.name}.`,
+          drillIds,
           10,
-          2,
-          0.5,
-          drillIds.length,
           "Easy",
-          "English",
-          JSON.stringify(drillIds),
-          now,
+        );
+      }
+
+      // Grand test uses a rotated question set so it differs from the full mock
+      if (allIds.length >= 12) {
+        const rotated = allIds.length > 30 ? [...allIds.slice(10), ...allIds.slice(0, 10)] : [...allIds.slice(5), ...allIds.slice(0, 5)];
+        const grandIds = rotated.slice(0, Math.min(30, rotated.length));
+        addPaper(
+          `${exam.slug}-grand-test`,
+          `${exam.short_name} Grand Test`,
+          `Second full-length practice paper with a different question order and mix for ${exam.name}.`,
+          grandIds,
+          Math.max(15, Math.min(45, Math.round(grandIds.length * 1.2))),
+          "Hard",
+        );
+      }
+
+      // Subject-wise sectional tests
+      const bySubject = new Map<string, number[]>();
+      for (const row of qRows) {
+        const list = bySubject.get(row.subject) ?? [];
+        list.push(row.id);
+        bySubject.set(row.subject, list);
+      }
+      for (const [subject, ids] of bySubject.entries()) {
+        const sectionalIds = ids.slice(0, Math.min(10, ids.length));
+        if (sectionalIds.length < 5) continue;
+        const subjectSlug = slugify(subject);
+        addPaper(
+          `${exam.slug}-${subjectSlug}-sectional`,
+          `${exam.short_name} ${subject} Sectional Test`,
+          `Subject-wise sectional test for ${exam.name} covering ${subject} with instant scoring and solutions.`,
+          sectionalIds,
+          Math.max(8, Math.min(20, Math.round(sectionalIds.length * 1.2))),
+          "Moderate",
         );
       }
     }

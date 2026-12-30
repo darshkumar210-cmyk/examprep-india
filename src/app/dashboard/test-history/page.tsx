@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, limit, query, where } from "firebase/firestore";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import { btnPrimary, cardClass } from "@/lib/ui";
 
 interface AttemptDoc {
@@ -33,35 +31,38 @@ export default function TestHistoryPage() {
 
   useEffect(() => {
     if (!authReady || !uid) return;
-    const q = query(
-      collection(db, "users", uid, "attempts"),
-      where("ownerId", "==", uid),
-      limit(50),
-    );
-    getDocs(q)
-      .then((snap) =>
-        setAttempts(
-          snap.docs
-            .map((d) => ({
-              id: d.id,
-              testId: String(d.data().testId || ""),
-              testTitle: String(d.data().testTitle || "Test"),
-              examSlug: typeof d.data().examSlug === "string" ? d.data().examSlug : undefined,
-              score: Number(d.data().score ?? 0),
-              maxMarks: Number(d.data().maxMarks ?? 1),
-              correctCount: Number(d.data().correctCount ?? 0),
-              incorrectCount: Number(d.data().incorrectCount ?? 0),
-              unansweredCount: Number(d.data().unansweredCount ?? 0),
-              accuracy: Number(d.data().accuracy ?? 0),
-              timeTakenSeconds: Number(d.data().timeTakenSeconds ?? 0),
-              attemptType: String(d.data().attemptType || "mock"),
-              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
-            }))
-            .sort((a, b) => b.createdAtMs - a.createdAtMs),
-        ),
+    let active = true;
+    supabase
+      .from("attempts")
+      .select(
+        "id, test_id, test_title, exam_slug, score, max_marks, correct_count, incorrect_count, unanswered_count, accuracy, time_taken_seconds, attempt_type, created_at",
       )
-      .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/attempts`))
-      .finally(() => setLoading(false));
+      .order("created_at", { ascending: false })
+      .limit(50)
+      .then(({ data }) => {
+        if (!active) return;
+        setAttempts(
+          (data ?? []).map((row) => ({
+            id: String(row.id),
+            testId: String(row.test_id || ""),
+            testTitle: String(row.test_title || "Test"),
+            examSlug: row.exam_slug || undefined,
+            score: Number(row.score ?? 0),
+            maxMarks: Number(row.max_marks ?? 1),
+            correctCount: Number(row.correct_count ?? 0),
+            incorrectCount: Number(row.incorrect_count ?? 0),
+            unansweredCount: Number(row.unanswered_count ?? 0),
+            accuracy: Number(row.accuracy ?? 0),
+            timeTakenSeconds: Number(row.time_taken_seconds ?? 0),
+            attemptType: String(row.attempt_type || "mock"),
+            createdAtMs: row.created_at ? new Date(row.created_at).getTime() : 0,
+          })),
+        );
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [authReady, uid]);
 
   return (

@@ -1,6 +1,6 @@
 {
   "name": "Exam Prep India",
-  "description": "Free All-India examination preparation platform with syllabus, PYQs, mock test engine, student dashboard, Groq AI Study Assistant, and admin console.",
+  "description": "Free All-India examination preparation platform with syllabus, PYQs, mock test engine, Supabase student dashboard, Groq AI Study Assistant, and admin console.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

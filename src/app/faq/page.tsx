@@ -8,7 +8,7 @@ import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
   description:
-    "Answers to common questions about ExamPrep India, free mock tests, previous year questions, Firebase dashboard sync, and the AI Study Assistant.",
+    "Answers to common questions about ExamPrep India, free mock tests, previous year questions, Supabase dashboard sync, and the AI Study Assistant.",
 };
 
 const FAQ_ITEMS: FaqItem[] = [
@@ -22,7 +22,7 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "How does the Student Dashboard save my progress?",
-    a: "When you sign in with Google or email/password, your selected exams, bookmarks, mock test history, daily practice attempts, and study planner items sync securely to your personal Firebase account.",
+    a: "When you sign in with Google or email/password, your selected exams, bookmarks, mock test history, daily practice attempts, and study planner items sync securely to your personal account in Supabase.",
   },
   {
     q: "What happens if I refresh the page during a mock test?",

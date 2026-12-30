@@ -27,7 +27,8 @@ const PYQ_SUBJECT_LABELS: Record<string, string> = {
   science: "General Science & Environment",
 };
 
-const PYQ_YEARS = [2024, 2025, 2024, 2023, 2022];
+const PYQ_YEARS = [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2025, 2024, 2023, 2022, 2021, 2020, 2019];
+const PYQS_PER_EXAM = 15;
 
 export interface SeedResult {
   seeded: boolean;
@@ -143,11 +144,18 @@ export function seedDatabase(db: DatabaseSync, force = false): SeedResult {
     );
     let pyqCount = 0;
     for (const exam of examData) {
-      for (let i = 0; i < 5; i += 1) {
+      const usedQuestions = new Set<string>();
+      for (let i = 0; i < PYQS_PER_EXAM; i += 1) {
         const subject = exam.subjects[i % exam.subjects.length];
-        const year = PYQ_YEARS[i];
-        const question = pickQuestions(subject.bank, `${exam.slug}-${subject.slug}-${year}-pyq-${i}`, 1)[0];
+        const year = PYQ_YEARS[i % PYQ_YEARS.length];
+        let question = pickQuestions(subject.bank, `${exam.slug}-${subject.slug}-${year}-pyq-${i}`, 1)[0];
+        let retry = 0;
+        while (question && usedQuestions.has(question.question) && retry < 30) {
+          retry += 1;
+          question = pickQuestions(subject.bank, `${exam.slug}-${subject.slug}-${year}-pyq-${i}-${retry}`, 1)[0];
+        }
         if (!question) continue;
+        usedQuestions.add(question.question);
         const answer = `${String.fromCharCode(65 + question.correct)}. ${question.options[question.correct]}`;
         insertPyq.run(
           question.question,

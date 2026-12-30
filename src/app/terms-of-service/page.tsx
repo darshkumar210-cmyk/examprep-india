@@ -60,9 +60,9 @@ export default function TermsOfServicePage() {
               <h2>4. Your account</h2>
               <p>
                 You can create a free account by signing in with Google or, when enabled, with an email address and
-                password. Sign-in is handled by Firebase Authentication, and your dashboard data (selected exams,
+                password. Sign-in is handled by Supabase Authentication, and your dashboard data (selected exams,
                 bookmarks, mock test attempts, daily practice scores, study planner tasks and notifications) is stored in
-                Google Cloud Firestore under your account. You are responsible for activity under your account and must
+                our Supabase Postgres database under your account. You are responsible for activity under your account and must
                 keep your sign-in details safe. You can sign out at any time. Anyone who can access your signed-in
                 browser or your account can see your data, so do not use a shared or public device without signing out.
               </p>

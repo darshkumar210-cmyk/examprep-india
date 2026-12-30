@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { useToast } from "@/components/ui/Primitives";
 import { btnPrimary, cardClass, inputClass, labelClass } from "@/lib/ui";
 
@@ -20,12 +20,7 @@ export default function DashboardProfilePage() {
     event.preventDefault();
     setSaving(true);
     try {
-      await updateStudentProfile({
-        displayName,
-        targetYear,
-        preferredLanguage,
-        dailyGoalMinutes,
-      });
+      await updateStudentProfile({ displayName, targetYear, preferredLanguage, dailyGoalMinutes });
       pushToast("Profile preferences saved.", "success");
     } catch {
       pushToast("Could not update profile.", "error");
@@ -46,7 +41,7 @@ export default function DashboardProfilePage() {
       <form onSubmit={(e) => void handleSave(e)} className={`${cardClass} max-w-xl space-y-4 p-6`}>
         <div>
           <label htmlFor="prof-email" className={labelClass}>
-            Email (managed by Firebase Auth)
+            Email (managed by Supabase Auth)
           </label>
           <input id="prof-email" type="email" disabled value={user?.email || ""} className={`${inputClass} opacity-70`} />
         </div>

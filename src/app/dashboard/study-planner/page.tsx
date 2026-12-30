@@ -1,23 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  limit,
-  query,
-  serverTimestamp,
-  updateDoc,
-  where,
-} from "firebase/firestore";
 import { CheckCircle2, Circle, Loader2, Plus, Trash2 } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { EmptyState, Skeleton, useToast } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import { btnPrimary, cardClass, inputClass, labelClass } from "@/lib/ui";
 
 interface StudyTask {
@@ -44,29 +31,30 @@ export default function StudyPlannerPage() {
 
   useEffect(() => {
     if (!authReady || !uid) return;
-    const q = query(
-      collection(db, "users", uid, "studyPlans"),
-      where("ownerId", "==", uid),
-      limit(100),
-    );
-    getDocs(q)
-      .then((snap) =>
+    let active = true;
+    supabase
+      .from("study_plans")
+      .select("id, title, subject, target_date, duration_minutes, completed, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .then(({ data }) => {
+        if (!active) return;
         setTasks(
-          snap.docs
-            .map((d) => ({
-              id: d.id,
-              title: String(d.data().title || ""),
-              subject: typeof d.data().subject === "string" ? d.data().subject : undefined,
-              targetDate: typeof d.data().targetDate === "string" ? d.data().targetDate : undefined,
-              durationMinutes: typeof d.data().durationMinutes === "number" ? d.data().durationMinutes : undefined,
-              completed: Boolean(d.data().completed),
-              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
-            }))
-            .sort((a, b) => (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0)),
-        ),
-      )
-      .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/studyPlans`))
-      .finally(() => setLoading(false));
+          (data ?? []).map((row) => ({
+            id: String(row.id),
+            title: String(row.title || ""),
+            subject: row.subject || undefined,
+            targetDate: row.target_date || undefined,
+            durationMinutes: typeof row.duration_minutes === "number" ? row.duration_minutes : undefined,
+            completed: Boolean(row.completed),
+            createdAtMs: row.created_at ? new Date(row.created_at).getTime() : 0,
+          })),
+        );
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [authReady, uid]);
 
   async function addTask(event: React.FormEvent) {
@@ -74,25 +62,25 @@ export default function StudyPlannerPage() {
     if (!uid || title.trim().length < 2) return;
     setSaving(true);
     try {
-      const payload: Record<string, unknown> = {
-        ownerId: uid,
+      const payload = {
+        user_id: uid,
         title: title.trim().slice(0, 180),
         completed: false,
-        durationMinutes: Math.max(5, Math.min(600, Number(durationMinutes) || 45)),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+        duration_minutes: Math.max(5, Math.min(600, Number(durationMinutes) || 45)),
+        subject: subject.trim() ? subject.trim().slice(0, 80) : null,
+        target_date: targetDate ? targetDate.slice(0, 20) : null,
       };
-      if (subject.trim()) payload.subject = subject.trim().slice(0, 80);
-      if (targetDate) payload.targetDate = targetDate.slice(0, 20);
-      const ref = await addDoc(collection(db, "users", uid, "studyPlans"), payload);
+      const { data, error } = await supabase.from("study_plans").insert(payload).select("id").single();
+      if (error) throw error;
       setTasks((prev) => [
         {
-          id: ref.id,
-          title: title.trim(),
-          subject: subject.trim() || undefined,
-          targetDate: targetDate || undefined,
-          durationMinutes,
+          id: String(data.id),
+          title: payload.title,
+          subject: payload.subject ?? undefined,
+          targetDate: payload.target_date ?? undefined,
+          durationMinutes: payload.duration_minutes,
           completed: false,
+          createdAtMs: Date.now(),
         },
         ...prev,
       ]);
@@ -101,7 +89,7 @@ export default function StudyPlannerPage() {
       setTargetDate("");
       pushToast("Study goal added.", "success");
     } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `users/${uid}/studyPlans`);
+      pushToast(err instanceof Error ? err.message : "Could not add goal.", "error");
     } finally {
       setSaving(false);
     }
@@ -109,25 +97,21 @@ export default function StudyPlannerPage() {
 
   async function toggleTask(task: StudyTask) {
     if (!uid) return;
-    try {
-      await updateDoc(doc(db, "users", uid, "studyPlans", task.id), {
-        completed: !task.completed,
-        updatedAt: serverTimestamp(),
-      });
+    const { error } = await supabase
+      .from("study_plans")
+      .update({ completed: !task.completed, updated_at: new Date().toISOString() })
+      .eq("id", task.id);
+    if (!error) {
       setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, completed: !t.completed } : t)));
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `users/${uid}/studyPlans/${task.id}`);
     }
   }
 
   async function removeTask(id: string) {
     if (!uid) return;
-    try {
-      await deleteDoc(doc(db, "users", uid, "studyPlans", id));
+    const { error } = await supabase.from("study_plans").delete().eq("id", id);
+    if (!error) {
       setTasks((prev) => prev.filter((t) => t.id !== id));
       pushToast("Task removed.", "success");
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, `users/${uid}/studyPlans/${id}`);
     }
   }
 

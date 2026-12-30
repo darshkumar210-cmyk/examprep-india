@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Plus, Trash2, Upload } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { ErrorState, Skeleton, useToast } from "@/components/ui/Primitives";
 import type { UnifiedQuestion } from "@/lib/mock-engine";
 import { badgeClass, btnPrimary, btnSecondary, cardClass, inputClass, labelClass } from "@/lib/ui";

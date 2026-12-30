@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,9 +12,8 @@ import {
   Minimize2,
   RotateCcw,
 } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { ErrorState, Modal, Skeleton, useToast } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
 import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 
 interface TestMeta {
@@ -70,7 +68,7 @@ function createAttemptUid(): string {
 
 export function MockTestRunner({ testId }: { testId: string }) {
   const router = useRouter();
-  const { user, getIdToken } = useAuth();
+  const { getIdToken } = useAuth();
   const { pushToast } = useToast();
 
   const [test, setTest] = useState<TestMeta | null>(null);
@@ -206,35 +204,12 @@ export function MockTestRunner({ testId }: { testId: string }) {
         // Ignore
       }
 
-      // Sync summary to Firestore if student is signed in
-      if (user) {
-        try {
-          await addDoc(collection(db, "users", user.uid, "attempts"), {
-            ownerId: user.uid,
-            testId: String(test.id),
-            testTitle: data.result.testTitle.slice(0, 200),
-            examSlug: data.result.examSlug.slice(0, 80),
-            score: data.result.score,
-            maxMarks: data.result.maxMarks,
-            correctCount: data.result.correctCount,
-            incorrectCount: data.result.incorrectCount,
-            unansweredCount: data.result.unansweredCount,
-            accuracy: data.result.accuracy,
-            timeTakenSeconds: data.result.timeTakenSeconds,
-            attemptType: "mock",
-            createdAt: serverTimestamp(),
-          });
-        } catch {
-          // SQLite server attempt is already safely persisted
-        }
-      }
-
       router.push(`/test/${encodeURIComponent(test.slug)}/result?attempt=${encodeURIComponent(data.result.attemptUid)}`);
     } catch (err) {
       setSubmitting(false);
       pushToast(err instanceof Error ? err.message : "Submission failed. Please retry.", "error");
     }
-  }, [test, attemptUid, startedAt, getIdToken, answers, storageKey, user, router, pushToast]);
+  }, [test, attemptUid, startedAt, getIdToken, answers, storageKey, router, pushToast]);
 
   // Countdown timer with automatic submission on expiry
   useEffect(() => {

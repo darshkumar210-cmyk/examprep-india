@@ -64,7 +64,7 @@ export function MockTestsView({
                   Free Timed Practice Tests for {exam.short_name}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  Launch a full computer-based practice simulation with countdown timer, question palette, mark-for-review, negative marking, and instant solutions.
+                  {playablePapers.length} free timed papers: full mocks, grand tests, speed drills and subject-wise sectional tests. Every paper has a countdown timer, question palette, mark-for-review, negative marking, and instant solutions.
                 </p>
               </div>
               <div className="mt-5 grid gap-4 md:grid-cols-2">

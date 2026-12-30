@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, deleteDoc, doc, getDocs, limit, query, where } from "firebase/firestore";
 import { Trash2 } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { EmptyState, Skeleton, useToast } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import { btnSecondary, cardClass } from "@/lib/ui";
 
 interface BookmarkDoc {
@@ -30,40 +28,42 @@ export default function DashboardBookmarksPage() {
 
   useEffect(() => {
     if (!authReady || !uid) return;
-    const q = query(
-      collection(db, "users", uid, "bookmarks"),
-      where("ownerId", "==", uid),
-      limit(100),
-    );
-    getDocs(q)
-      .then((snap) =>
+    let active = true;
+    supabase
+      .from("bookmarks")
+      .select("id, item_type, item_id, title, exam_slug, subject, href, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .then(({ data }) => {
+        if (!active) return;
         setItems(
-          snap.docs
-            .map((d) => ({
-              id: d.id,
-              itemType: String(d.data().itemType || "question"),
-              itemId: String(d.data().itemId || ""),
-              title: String(d.data().title || "Saved item"),
-              examSlug: typeof d.data().examSlug === "string" ? d.data().examSlug : undefined,
-              subject: typeof d.data().subject === "string" ? d.data().subject : undefined,
-              href: typeof d.data().href === "string" ? d.data().href : undefined,
-              createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
-            }))
-            .sort((a, b) => b.createdAtMs - a.createdAtMs),
-        ),
-      )
-      .catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/bookmarks`))
-      .finally(() => setLoading(false));
+          (data ?? []).map((row) => ({
+            id: String(row.id),
+            itemType: String(row.item_type || "question"),
+            itemId: String(row.item_id || ""),
+            title: String(row.title || "Saved item"),
+            examSlug: row.exam_slug || undefined,
+            subject: row.subject || undefined,
+            href: row.href || undefined,
+            createdAtMs: row.created_at ? new Date(row.created_at).getTime() : 0,
+          })),
+        );
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [authReady, uid]);
 
   async function remove(id: string) {
     if (!uid) return;
     try {
-      await deleteDoc(doc(db, "users", uid, "bookmarks", id));
+      const { error } = await supabase.from("bookmarks").delete().eq("id", id);
+      if (error) throw error;
       setItems((prev) => prev.filter((item) => item.id !== id));
       pushToast("Bookmark removed.", "success");
     } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, `users/${uid}/bookmarks/${id}`);
+      pushToast(err instanceof Error ? err.message : "Could not remove bookmark.", "error");
     }
   }
 

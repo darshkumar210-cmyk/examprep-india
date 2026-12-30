@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { BackToTop } from "@/components/BackToTop";
-import { FirebaseProvider } from "@/components/FirebaseProvider";
+import { SupabaseProvider } from "@/components/SupabaseProvider";
 import { Footer } from "@/components/Footer";
 import { HeaderClient } from "@/components/HeaderClient";
 import { JsonLd } from "@/components/JsonLd";
@@ -105,7 +105,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to main content
         </a>
-        <FirebaseProvider>
+        <SupabaseProvider>
           <ToastProvider>
             <HeaderClient />
             <main id="main-content" className="flex-1">
@@ -114,7 +114,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Footer />
             <BackToTop />
           </ToastProvider>
-        </FirebaseProvider>
+        </SupabaseProvider>
       </body>
     </html>
   );

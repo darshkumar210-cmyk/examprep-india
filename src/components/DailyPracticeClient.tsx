@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { Bookmark, Calendar, CheckCircle2, RotateCcw, XCircle } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { useToast } from "@/components/ui/Primitives";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import type { UnifiedQuestion } from "@/lib/mock-engine";
 import { badgeClass, btnPrimary, btnSecondary, cardClass, difficultyClass } from "@/lib/ui";
 
@@ -43,24 +41,24 @@ export function DailyPracticeClient({
     if (user) {
       setSaving(true);
       try {
-        await addDoc(collection(db, "users", user.uid, "attempts"), {
-          ownerId: user.uid,
-          testId: `daily-${dateLabel}`,
-          testTitle: `Daily Practice Set (${dateLabel})`,
-          examSlug: "multi-exam",
+        const { error } = await supabase.from("attempts").insert({
+          user_id: user.uid,
+          test_id: `daily-${dateLabel}`,
+          test_title: `Daily Practice Set (${dateLabel})`,
+          exam_slug: "multi-exam",
           score: correctCount * 2,
-          maxMarks: questions.length * 2,
-          correctCount,
-          incorrectCount,
-          unansweredCount,
+          max_marks: questions.length * 2,
+          correct_count: correctCount,
+          incorrect_count: incorrectCount,
+          unanswered_count: unansweredCount,
           accuracy,
-          timeTakenSeconds: 0,
-          attemptType: "daily",
-          createdAt: serverTimestamp(),
+          time_taken_seconds: 0,
+          attempt_type: "daily",
         });
+        if (error) throw error;
         pushToast("Daily practice score saved to your dashboard.", "success");
       } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}/attempts`);
+        pushToast(err instanceof Error ? err.message : "Could not save daily practice score.", "error");
       } finally {
         setSaving(false);
       }
@@ -75,19 +73,22 @@ export function DailyPracticeClient({
       return;
     }
     try {
-      await addDoc(collection(db, "users", user.uid, "bookmarks"), {
-        ownerId: user.uid,
-        itemType: "question",
-        itemId: q.id.slice(0, 128),
-        title: q.question.slice(0, 220),
-        examSlug: q.examSlug.slice(0, 80),
-        subject: q.subject.slice(0, 80),
-        href: `/practice?exam=${q.examSlug}`,
-        createdAt: serverTimestamp(),
-      });
+      const { error } = await supabase.from("bookmarks").upsert(
+        {
+          user_id: user.uid,
+          item_type: "question",
+          item_id: q.id.slice(0, 128),
+          title: q.question.slice(0, 220),
+          exam_slug: q.examSlug.slice(0, 80),
+          subject: q.subject.slice(0, 80),
+          href: `/practice?exam=${q.examSlug}`,
+        },
+        { onConflict: "user_id,item_type,item_id" },
+      );
+      if (error) throw error;
       pushToast("Question saved to your bookmarks.", "success");
     } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}/bookmarks`);
+      pushToast(err instanceof Error ? err.message : "Could not save bookmark.", "error");
     }
   }
 

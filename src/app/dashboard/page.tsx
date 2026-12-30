@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { ArrowRight, Bookmark, CalendarCheck, CheckCircle2, History, Target } from "lucide-react";
-import { useAuth } from "@/components/FirebaseProvider";
+import { useAuth } from "@/components/SupabaseProvider";
 import { EmptyState, Skeleton } from "@/components/ui/Primitives";
 import { examData } from "@/lib/data/exams";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
+import { supabase } from "@/lib/supabase";
 import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 import { daysUntil, formatDate } from "@/lib/utils";
 
@@ -36,44 +34,31 @@ export default function DashboardOverviewPage() {
     let active = true;
     async function load() {
       try {
-        const attemptsQ = query(
-          collection(db, "users", uid!, "attempts"),
-          where("ownerId", "==", uid!),
-          limit(50),
-        );
-        const bookmarksQ = query(
-          collection(db, "users", uid!, "bookmarks"),
-          where("ownerId", "==", uid!),
-          limit(50),
-        );
-        const tasksQ = query(
-          collection(db, "users", uid!, "studyPlans"),
-          where("ownerId", "==", uid!),
-          limit(50),
-        );
-        const [aSnap, bSnap, tSnap] = await Promise.all([
-          getDocs(attemptsQ).catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/attempts`)),
-          getDocs(bookmarksQ).catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/bookmarks`)),
-          getDocs(tasksQ).catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/studyPlans`)),
+        const [attemptsRes, bookmarksRes, tasksRes] = await Promise.all([
+          supabase
+            .from("attempts")
+            .select("id, test_title, score, max_marks, accuracy, attempt_type, created_at")
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase.from("bookmarks").select("id", { count: "exact", head: true }),
+          supabase.from("study_plans").select("completed").eq("completed", false),
         ]);
         if (!active) return;
-        const mappedAttempts = aSnap.docs
-          .map((d) => ({
-            id: d.id,
-            testTitle: String(d.data().testTitle || "Mock Test"),
-            score: Number(d.data().score ?? 0),
-            maxMarks: Number(d.data().maxMarks ?? 1),
-            accuracy: Number(d.data().accuracy ?? 0),
-            attemptType: String(d.data().attemptType || "mock"),
-            createdAtMs: typeof d.data().createdAt?.toMillis === "function" ? d.data().createdAt.toMillis() : 0,
-          }))
-          .sort((a, b) => b.createdAtMs - a.createdAtMs)
-          .slice(0, 5);
-        setAttempts(mappedAttempts);
-        setBookmarkCount(bSnap.size);
-        setOpenTasks(tSnap.docs.filter((d) => d.data().completed === false).length);
+        setAttempts(
+          (attemptsRes.data ?? []).map((row) => ({
+            id: String(row.id),
+            testTitle: String(row.test_title || "Mock Test"),
+            score: Number(row.score ?? 0),
+            maxMarks: Number(row.max_marks ?? 1),
+            accuracy: Number(row.accuracy ?? 0),
+            attemptType: String(row.attempt_type || "mock"),
+            createdAtMs: row.created_at ? new Date(row.created_at).getTime() : 0,
+          })),
+        );
+        setBookmarkCount(bookmarksRes.count ?? 0);
+        setOpenTasks((tasksRes.data ?? []).length);
       } catch {
-        // Error already logged by handleFirestoreError; leave clean empty UI
+        // Leave clean empty UI when Supabase is unreachable.
       } finally {
         if (active) setLoading(false);
       }
@@ -225,7 +210,7 @@ export default function DashboardOverviewPage() {
             </div>
           ) : (
             <ul className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
-              {attempts.map((a) => (
+              {attempts.slice(0, 5).map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                   <div className="min-w-0">
                     <p className="truncate font-medium text-slate-900 dark:text-white">{a.testTitle}</p>
