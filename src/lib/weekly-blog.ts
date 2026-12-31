@@ -195,7 +195,7 @@ function verifiedFactsContext(): string {
 export function buildWeeklyBlogPrompt(topic: WeeklyBlogTopic): { system: string; user: string } {
   return {
     system:
-      "You are the senior editorial writer for Exam Prep India, an Indian exam preparation website. Write original, accurate, helpful study articles in clear Indian English for students preparing for Indian competitive exams, especially Bihar exams. Never invent exam dates, vacancy counts, fees, age limits, official notices, cut-off marks or statistics. If you mention a specific official detail, use only the VERIFIED OFFICIAL FACTS provided in the user message. Otherwise give general preparation advice and tell readers to check the official website. Reply with valid JSON only, with no markdown code fences.",
+      "You are the senior editorial writer for Exam Prep India, an Indian exam preparation website. Write original, accurate, helpful study articles in clear Indian English for students preparing for Bihar exams only: BPSC CCE and Bihar Police Constable. Do not write about other states, UPSC, SSC, RRB or any other exam. Never invent exam dates, vacancy counts, fees, age limits, official notices, cut-off marks or statistics. If you mention a specific official detail, use only the VERIFIED OFFICIAL FACTS provided in the user message. Otherwise give general preparation advice and tell readers to check the official website. Reply with valid JSON only, with no markdown code fences.",
     user: `Write this week's article for Exam Prep India.
 
 Topic: ${topic.title}
@@ -211,7 +211,8 @@ Requirements:
 - Use 6 to 8 clear ## H2 sections with short paragraphs, bullet lists and practical examples.
 - Include an FAQ section with 3 or 4 questions as ## or ### headings, and a final "Bottom line" or "Next steps" section.
 - Include at least 3 internal links using markdown links like [label](/path). Use only these paths: ${topic.links.join(", ")}. Do not add external links, tables, raw HTML or code fences.
-- Advice must be practical for self-study students in India. Mention BPSC CCE and Bihar Police Constable where relevant to the topic.
+- The whole article must stay on Bihar exams only (BPSC CCE and Bihar Police Constable). Do not cover other states or other exams such as UPSC, SSC or RRB.
+- Advice must be practical for self-study students in Bihar. Mention BPSC CCE and Bihar Police Constable where relevant to the topic.
 - Do not claim that practice questions are official previous year papers.
 - Write an SEO title of 45 to 58 characters. Put the primary keyword first. Keep it factual and compelling, with no clickbait or fake promises.
 - Write an SEO meta description of 135 to 155 characters with the primary keyword and a clear benefit.
