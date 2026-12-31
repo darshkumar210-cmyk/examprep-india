@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { createCustomQuestion, deleteCustomQuestion, getUnifiedQuestions } from "@/lib/mock-engine";
+import {
+  createCustomQuestion,
+  createCustomQuestions,
+  deleteCustomQuestion,
+  getUnifiedQuestions,
+  type CustomQuestionInput,
+} from "@/lib/mock-engine";
+import { getExamBySlug } from "@/lib/queries";
 
 export async function GET(request: Request) {
   const admin = await requireAdmin(request);
@@ -11,7 +18,7 @@ export async function GET(request: Request) {
   const page = Number(searchParams.get("page") || "1") || 1;
   const search = searchParams.get("q") || undefined;
   const examSlug = searchParams.get("exam") || undefined;
-  return NextResponse.json(getUnifiedQuestions({ examSlug, search, page, pageSize: 20 }));
+  return NextResponse.json(await getUnifiedQuestions({ examSlug, search, page, pageSize: 20 }));
 }
 
 function parseCsv(text: string): string[][] {
@@ -90,6 +97,7 @@ export async function POST(request: Request) {
     };
     let created = 0;
     const errors: string[] = [];
+    const pending: CustomQuestionInput[] = [];
     for (let r = 1; r < rows.length && r <= 100; r += 1) {
       const cells = rows[r];
       try {
@@ -113,8 +121,10 @@ export async function POST(request: Request) {
         if (!Number.isInteger(correctAnswer) || correctAnswer < 0 || correctAnswer >= options.length) {
           throw new Error("correctAnswer must be a 0-based index (0-3) or a letter A-D.");
         }
-        createCustomQuestion({
-          examSlug: get(cells, "examslug") || "ssc-cgl",
+        const examSlug = get(cells, "examslug") || "ssc-cgl";
+        if (!getExamBySlug(examSlug)) throw new Error("Invalid exam slug.");
+        pending.push({
+          examSlug,
           subject: get(cells, "subject") || "General",
           chapter: get(cells, "chapter") || "General",
           topic: get(cells, "topic") || "Core Concept",
@@ -130,9 +140,18 @@ export async function POST(request: Request) {
           source: "Admin CSV import",
           year: get(cells, "year") ? Number(get(cells, "year")) : null,
         });
-        created += 1;
       } catch (err) {
         errors.push(`Row ${r + 1}: ${err instanceof Error ? err.message : "Invalid row"}`);
+      }
+    }
+    if (pending.length > 0) {
+      try {
+        created = await createCustomQuestions(pending);
+      } catch (err) {
+        return NextResponse.json(
+          { error: err instanceof Error ? err.message : "Could not import CSV questions." },
+          { status: 500 },
+        );
       }
     }
     return NextResponse.json({ ok: true, created, errors }, { status: 201 });
@@ -142,13 +161,16 @@ export async function POST(request: Request) {
   if (Array.isArray(body.questions)) {
     let created = 0;
     const errors: string[] = [];
+    const pending: CustomQuestionInput[] = [];
     for (const [idx, raw] of body.questions.slice(0, 100).entries()) {
       try {
         const rec = raw as Record<string, unknown>;
         const options = Array.isArray(rec.options) ? rec.options.map(String) : [];
         if (options.length < 2) throw new Error("Needs at least 2 options.");
-        createCustomQuestion({
-          examSlug: String(rec.examSlug || "ssc-cgl"),
+        const examSlug = String(rec.examSlug || "ssc-cgl");
+        if (!getExamBySlug(examSlug)) throw new Error("Invalid exam slug.");
+        pending.push({
+          examSlug,
           subject: String(rec.subject || "General"),
           chapter: String(rec.chapter || "General"),
           topic: String(rec.topic || "Core Concept"),
@@ -164,9 +186,18 @@ export async function POST(request: Request) {
           source: String(rec.source || "Admin Imported Practice Bank"),
           year: rec.year ? Number(rec.year) : null,
         });
-        created += 1;
       } catch (err) {
         errors.push(`Row ${idx + 1}: ${err instanceof Error ? err.message : "Invalid item"}`);
+      }
+    }
+    if (pending.length > 0) {
+      try {
+        created = await createCustomQuestions(pending);
+      } catch (err) {
+        return NextResponse.json(
+          { error: err instanceof Error ? err.message : "Could not import questions." },
+          { status: 500 },
+        );
       }
     }
     return NextResponse.json({ ok: true, created, errors }, { status: 201 });
@@ -181,7 +212,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const id = createCustomQuestion({
+    const id = await createCustomQuestion({
       examSlug: String(body.examSlug || ""),
       subject: String(body.subject || ""),
       chapter: typeof body.chapter === "string" ? body.chapter : undefined,
@@ -210,10 +241,10 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
   const { searchParams } = new URL(request.url);
-  const id = Number(searchParams.get("id"));
-  if (!Number.isInteger(id) || id <= 0) {
-    return NextResponse.json({ error: "Valid numeric question ID required." }, { status: 400 });
+  const id = (searchParams.get("id") || "").trim();
+  if (!id) {
+    return NextResponse.json({ error: "Valid question ID required." }, { status: 400 });
   }
-  const deleted = deleteCustomQuestion(id);
+  const deleted = await deleteCustomQuestion(id);
   return NextResponse.json({ ok: deleted });
 }

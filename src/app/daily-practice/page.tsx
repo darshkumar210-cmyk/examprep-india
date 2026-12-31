@@ -14,9 +14,9 @@ export const metadata: Metadata = {
     "Attempt a curated daily set of 10 competitive exam practice questions with instant accuracy scoring, detailed explanations, and dashboard tracking.",
 };
 
-export default function DailyPracticePage() {
+export default async function DailyPracticePage() {
   const dateLabel = new Date().toISOString().slice(0, 10);
-  const questions = getDailyPracticeQuestions(10);
+  const questions = await getDailyPracticeQuestions(10);
 
   return (
     <>

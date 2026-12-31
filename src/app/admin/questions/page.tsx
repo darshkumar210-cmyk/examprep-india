@@ -155,10 +155,10 @@ export default function AdminQuestionsPage() {
     }
   }
 
-  async function handleDelete(rawId: number) {
+  async function handleDelete(rawId: string | number) {
     try {
       const token = await getIdToken();
-      const res = await fetch(`/api/admin/questions?id=${rawId}`, {
+      const res = await fetch(`/api/admin/questions?id=${encodeURIComponent(String(rawId))}`, {
         method: "DELETE",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });

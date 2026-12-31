@@ -16,6 +16,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { HomeExamSearch } from "@/components/HomeExamSearch";
+import { verifiedExamData } from "@/lib/data/verified-exams";
 import { examData } from "@/lib/data/exams";
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/lib/metadata";
 import { getMockTestPapers } from "@/lib/mock-engine";
@@ -37,8 +38,8 @@ const EXAM_CATEGORIES = [
   { name: "UPSC", desc: "Civil Services & CDS preparation", href: "/exams/upsc-civil-services" },
   { name: "SSC", desc: "CGL, CHSL & MTS recruitment exams", href: "/exams/ssc-cgl" },
   { name: "Banking", desc: "RBI Grade B, IBPS & SBI exams", href: "/exams/ibps-po" },
-  { name: "Railway", desc: "Aptitude, reasoning & GK core prep", href: "/practice?subject=Quant" },
-  { name: "State PSC", desc: "Polity, history, geography & GS core", href: "/practice?subject=Indian%20Polity" },
+  { name: "Bihar Police", desc: "CSBC constable eligibility, written exam & PET", href: "/exams/bihar-police" },
+  { name: "Bihar PSC", desc: "BPSC CCE exam date, pattern & eligibility", href: "/exams/bpsc" },
   { name: "CBSE Classes 6–12", desc: "NCERT fundamentals for school boards", href: "/exams/cuet-ug/syllabus" },
   { name: "Olympiads", desc: "Logical reasoning & math problem solving", href: "/practice?subject=Mathematics" },
   { name: "Defence & Other", desc: "NDA, AFCAT, CAT, CLAT & GATE", href: "/exams" },
@@ -72,12 +73,20 @@ export default function HomePage() {
   const stats = getSiteStats();
   const mockPapers = getMockTestPapers({ limit: 6 });
   const popularExams = [...allExams].sort((a, b) => b.avg_applicants - a.avg_applicants).slice(0, 6);
-  const searchOptions = examData.map((e) => ({
-    slug: e.slug,
-    name: e.name,
-    shortName: e.shortName,
-    category: e.category,
-  }));
+  const searchOptions = [
+    ...examData.map((e) => ({
+      slug: e.slug,
+      name: e.name,
+      shortName: e.shortName,
+      category: e.category,
+    })),
+    ...verifiedExamData.map((e) => ({
+      slug: e.slug,
+      name: e.name,
+      shortName: e.shortName,
+      category: e.category,
+    })),
+  ];
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950">

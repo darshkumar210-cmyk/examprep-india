@@ -266,3 +266,33 @@ create policy "Active announcements are public" on public.announcements
   for select using (active = true);
 grant select on public.announcements to anon, authenticated;
 grant all on public.announcements to service_role;
+
+-- ============================================================
+-- Admin-created / CSV-imported custom practice questions
+-- ============================================================
+create table if not exists public.custom_questions (
+  id uuid primary key default gen_random_uuid(),
+  exam_slug text not null,
+  subject text not null default 'General',
+  chapter text not null default 'General',
+  topic text not null default 'Core Concept',
+  difficulty text not null default 'Moderate' check (difficulty in ('Easy', 'Moderate', 'Hard')),
+  question_type text not null default 'mcq',
+  language text not null default 'en',
+  question text not null,
+  options_json text not null default '[]',
+  correct_answer integer not null default 0,
+  explanation text not null default '',
+  marks numeric not null default 2,
+  negative_marks numeric not null default 0.5,
+  source text not null default 'Admin Added Practice Question',
+  year integer,
+  created_by text,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_custom_questions_exam on public.custom_questions (exam_slug, subject, difficulty);
+create index if not exists idx_custom_questions_created on public.custom_questions (created_at desc);
+alter table public.custom_questions enable row level security;
+-- No public policies: only the server API routes (service role) read or write custom questions.
+revoke all on public.custom_questions from anon, authenticated;
+grant select, insert, update, delete on public.custom_questions to service_role;

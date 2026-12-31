@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { verifiedExamData } from "@/lib/data/verified-exams";
 import { examData, findQuizSubject } from "@/lib/data/exams";
 import { SITE_URL } from "@/lib/metadata";
 import { getAllBlogArticles } from "@/lib/content";
@@ -40,6 +41,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   add("/contact", 0.4, "yearly");
   add("/privacy-policy", 0.2, "yearly");
   add("/terms-of-service", 0.2, "yearly");
+
+  for (const exam of verifiedExamData) {
+    add(`/exams/${exam.slug}`, 0.85, "weekly", exam.lastChecked);
+  }
 
   const dbExams = getAllExams();
   const dbExamBySlug = new Map(dbExams.map((exam) => [exam.slug, exam]));

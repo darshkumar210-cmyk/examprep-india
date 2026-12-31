@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, GitCompareArrows } from "lucide-react";
+import { ArrowRight, GitCompareArrows, ShieldCheck } from "lucide-react";
 import { ExamCard } from "@/components/ExamCard";
 import { PageHeader } from "@/components/PageHeader";
+import { verifiedExamData } from "@/lib/data/verified-exams";
 import { examData } from "@/lib/data/exams";
 import { pageMetadata } from "@/lib/metadata";
 import { getAllExams } from "@/lib/queries";
-import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
+import { badgeClass, btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
   title: "Exams Hub 2027 – Explore 18 Competitive Exams",
@@ -60,6 +61,46 @@ export default function ExamsHubPage() {
             {exams.map((exam) => (
               <ExamCard key={exam.id} exam={exam} />
             ))}
+          </div>
+
+          <div className="mt-12">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+                  Bihar exam guides
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                  Verified guides for Bihar exams. Every date, rule and vacancy comes from official sources, with the
+                  source link and last-checked date shown on each page.
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {verifiedExamData.map((exam) => (
+                <Link
+                  key={exam.slug}
+                  href={`/exams/${exam.slug}`}
+                  className={`${cardClass} group p-5 transition hover:border-indigo-400 dark:hover:border-indigo-600`}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`${badgeClass} bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300`}>
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      Official-source verified
+                    </span>
+                    <span className={`${badgeClass} bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300`}>
+                      {exam.category}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{exam.name}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{exam.description}</p>
+                  <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{exam.status}</p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+                    Open verified guide
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
 
           <div className={`${cardClass} mt-10 flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6`}>

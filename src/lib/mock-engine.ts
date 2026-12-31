@@ -1,6 +1,7 @@
 import { getDb, nowIso } from "./db";
 import type { ExamRow } from "./types";
 import { getAllExams, getExamBySlug } from "./queries";
+import { getServiceSupabase } from "./supabase-server";
 import { slugify } from "./utils";
 
 export interface MockTestPaper {
@@ -72,7 +73,7 @@ export interface MockTestResultPayload {
 
 export interface UnifiedQuestion {
   id: string;
-  rawId: number;
+  rawId: string | number;
   origin: "practice" | "custom";
   examSlug: string;
   examName: string;
@@ -642,7 +643,64 @@ export function getMockAttemptResultByUid(attemptUid: string): MockTestResultPay
   };
 }
 
-export function getUnifiedQuestions(options: {
+interface CustomQuestionRecord {
+  id: string | number;
+  exam_slug: string;
+  subject: string;
+  chapter: string;
+  topic: string;
+  difficulty: string;
+  question_type: string;
+  language: string;
+  question: string;
+  options_json: unknown;
+  correct_answer: number;
+  explanation: string;
+  marks: number;
+  negative_marks: number;
+  source: string;
+  year: number | null;
+}
+
+const CUSTOM_QUESTION_COLUMNS =
+  "id,exam_slug,subject,chapter,topic,difficulty,question_type,language,question,options_json,correct_answer,explanation,marks,negative_marks,source,year,created_at";
+
+function parseQuestionOptions(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.map(String);
+  if (typeof raw !== "string") return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function readSqliteCustomQuestions(db: ReturnType<typeof getDb>): CustomQuestionRecord[] {
+  return db.prepare("SELECT * FROM custom_questions ORDER BY id DESC").all() as unknown as CustomQuestionRecord[];
+}
+
+/** Custom questions live in Supabase when configured; SQLite stays as an offline fallback. */
+async function readCustomQuestionRows(db: ReturnType<typeof getDb>): Promise<CustomQuestionRecord[]> {
+  const service = getServiceSupabase();
+  if (!service) return readSqliteCustomQuestions(db);
+  try {
+    const { data, error } = await service
+      .from("custom_questions")
+      .select(CUSTOM_QUESTION_COLUMNS)
+      .order("created_at", { ascending: false });
+    if (error || !Array.isArray(data)) {
+      if (error) console.error("Supabase custom_questions read failed:", error.message);
+      return readSqliteCustomQuestions(db);
+    }
+    return data as CustomQuestionRecord[];
+  } catch (error) {
+    console.error("Supabase custom_questions read failed:", error instanceof Error ? error.message : error);
+    return readSqliteCustomQuestions(db);
+  }
+}
+
+export async function getUnifiedQuestions(options: {
   examSlug?: string;
   subject?: string;
   difficulty?: string;
@@ -650,7 +708,7 @@ export function getUnifiedQuestions(options: {
   random?: boolean;
   page?: number;
   pageSize?: number;
-}): { items: UnifiedQuestion[]; total: number; subjects: string[] } {
+}): Promise<{ items: UnifiedQuestion[]; total: number; subjects: string[] }> {
   const db = getDb();
   const exams = getAllExams();
   const examBySlug = new Map<string, ExamRow>(exams.map((e) => [e.slug, e]));
@@ -675,36 +733,11 @@ export function getUnifiedQuestions(options: {
     exam_name: string;
   }>;
 
-  const customRows = db
-    .prepare("SELECT * FROM custom_questions ORDER BY id DESC")
-    .all() as Array<{
-    id: number;
-    exam_slug: string;
-    subject: string;
-    chapter: string;
-    topic: string;
-    difficulty: string;
-    question_type: string;
-    language: string;
-    question: string;
-    options_json: string;
-    correct_answer: number;
-    explanation: string;
-    marks: number;
-    negative_marks: number;
-    source: string;
-    year: number | null;
-  }>;
+  const customRows = await readCustomQuestionRows(db);
 
   const allItems: UnifiedQuestion[] = [];
   for (const row of customRows) {
-    let options: string[] = [];
-    try {
-      const parsed: unknown = JSON.parse(row.options_json);
-      options = Array.isArray(parsed) ? parsed.map(String) : [];
-    } catch {
-      options = [];
-    }
+    const options = parseQuestionOptions(row.options_json);
     const qType =
       row.question_type === "multi" || row.question_type === "numerical" || row.question_type === "descriptive"
         ? row.question_type
@@ -733,13 +766,7 @@ export function getUnifiedQuestions(options: {
   }
 
   for (const row of baseRows) {
-    let options: string[] = [];
-    try {
-      const parsed: unknown = JSON.parse(row.options);
-      options = Array.isArray(parsed) ? parsed.map(String) : [];
-    } catch {
-      options = [];
-    }
+    const options = parseQuestionOptions(row.options);
     const diff = row.id % 3 === 0 ? "Hard" : row.id % 2 === 0 ? "Moderate" : "Easy";
     allItems.push({
       id: `practice-${row.id}`,
@@ -805,7 +832,7 @@ export function getUnifiedQuestions(options: {
   };
 }
 
-export function getDailyPracticeQuestions(count = 10): UnifiedQuestion[] {
+export async function getDailyPracticeQuestions(count = 10): Promise<UnifiedQuestion[]> {
   const todayKey = new Date().toISOString().slice(0, 10);
   let seed = 0;
   for (let i = 0; i < todayKey.length; i += 1) {
@@ -814,7 +841,7 @@ export function getDailyPracticeQuestions(count = 10): UnifiedQuestion[] {
   const pool: UnifiedQuestion[] = [];
   const seen = new Set<string>();
   for (let page = 1; page <= 200; page += 1) {
-    const batch = getUnifiedQuestions({ page, pageSize: 50 });
+    const batch = await getUnifiedQuestions({ page, pageSize: 50 });
     for (const item of batch.items) {
       if (!seen.has(item.id)) {
         seen.add(item.id);
@@ -864,7 +891,7 @@ export function addQuestionReport(input: {
   return Number(res.lastInsertRowid);
 }
 
-export function getAdminAnalytics() {
+export async function getAdminAnalytics() {
   ensureMockTestPapers();
   const db = getDb();
   const scalar = (sql: string): number =>
@@ -897,13 +924,26 @@ export function getAdminAnalytics() {
     .prepare("SELECT id, name, email, message, created_at FROM contact_submissions ORDER BY created_at DESC LIMIT 20")
     .all() as Array<{ id: number; name: string; email: string; message: string; created_at: string }>;
 
+  let customQuestions = scalar("SELECT COUNT(*) AS count FROM custom_questions");
+  const service = getServiceSupabase();
+  if (service) {
+    try {
+      const { count, error } = await service
+        .from("custom_questions")
+        .select("id", { count: "exact", head: true });
+      if (!error && typeof count === "number") customQuestions = count;
+    } catch {
+      // Keep the SQLite fallback count.
+    }
+  }
+
   return {
     counts: {
       exams: scalar("SELECT COUNT(*) AS count FROM exams"),
       articles: scalar("SELECT COUNT(*) AS count FROM articles"),
       pyqs: scalar("SELECT COUNT(*) AS count FROM pyqs"),
       practiceQuestions: scalar("SELECT COUNT(*) AS count FROM quiz_questions"),
-      customQuestions: scalar("SELECT COUNT(*) AS count FROM custom_questions"),
+      customQuestions,
       mockPapers: scalar("SELECT COUNT(*) AS count FROM mock_test_papers"),
       mockAttempts: scalar("SELECT COUNT(*) AS count FROM mock_test_attempts"),
       openReports: scalar("SELECT COUNT(*) AS count FROM question_reports WHERE status = 'open'"),
@@ -916,7 +956,7 @@ export function getAdminAnalytics() {
   };
 }
 
-export function createCustomQuestion(input: {
+export interface CustomQuestionInput {
   examSlug: string;
   subject: string;
   chapter?: string;
@@ -932,40 +972,149 @@ export function createCustomQuestion(input: {
   negativeMarks?: number;
   source?: string;
   year?: number | null;
-}): number {
+}
+
+interface PreparedCustomQuestion {
+  exam_slug: string;
+  subject: string;
+  chapter: string;
+  topic: string;
+  difficulty: string;
+  question_type: string;
+  language: string;
+  question: string;
+  options_json: string;
+  correct_answer: number;
+  explanation: string;
+  marks: number;
+  negative_marks: number;
+  source: string;
+  year: number | null;
+  created_at: string;
+}
+
+function prepareCustomQuestion(input: CustomQuestionInput): PreparedCustomQuestion {
   const exam = getExamBySlug(input.examSlug);
   if (!exam) throw new Error("Invalid exam slug.");
+  return {
+    exam_slug: exam.slug,
+    subject: input.subject.trim().slice(0, 80),
+    chapter: (input.chapter || "General").trim().slice(0, 80),
+    topic: (input.topic || "Core Concept").trim().slice(0, 80),
+    difficulty: ["Easy", "Moderate", "Hard"].includes(input.difficulty) ? input.difficulty : "Moderate",
+    question_type: input.questionType || "mcq",
+    language: input.language === "hi" ? "hi" : "en",
+    question: input.question.trim().slice(0, 2000),
+    options_json: JSON.stringify(input.options.slice(0, 6).map((opt) => String(opt).trim().slice(0, 400))),
+    correct_answer: Math.max(0, Math.min(5, Number(input.correctAnswer) || 0)),
+    explanation: input.explanation.trim().slice(0, 2000),
+    marks: Number(input.marks ?? 2) || 2,
+    negative_marks: Math.max(0, Number(input.negativeMarks ?? 0.5) || 0),
+    source: (input.source || "Admin Added Practice Question").trim().slice(0, 120),
+    year: input.year ? Number(input.year) : null,
+    created_at: nowIso(),
+  };
+}
+
+const INSERT_CUSTOM_QUESTION_SQL = `INSERT INTO custom_questions
+  (exam_slug, subject, chapter, topic, difficulty, question_type, language, question, options_json, correct_answer, explanation, marks, negative_marks, source, year, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+export async function createCustomQuestion(input: CustomQuestionInput): Promise<string | number> {
+  const record = prepareCustomQuestion(input);
+  const service = getServiceSupabase();
+  if (service) {
+    const { data, error } = await service
+      .from("custom_questions")
+      .insert(record)
+      .select("id")
+      .single();
+    if (error || !data) throw new Error(error?.message || "Could not save question to Supabase.");
+    return String((data as { id: string }).id);
+  }
   const db = getDb();
   const res = db
-    .prepare(
-      `INSERT INTO custom_questions
-       (exam_slug, subject, chapter, topic, difficulty, question_type, language, question, options_json, correct_answer, explanation, marks, negative_marks, source, year, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
+    .prepare(INSERT_CUSTOM_QUESTION_SQL)
     .run(
-      exam.slug,
-      input.subject.trim().slice(0, 80),
-      (input.chapter || "General").trim().slice(0, 80),
-      (input.topic || "Core Concept").trim().slice(0, 80),
-      ["Easy", "Moderate", "Hard"].includes(input.difficulty) ? input.difficulty : "Moderate",
-      input.questionType || "mcq",
-      input.language === "hi" ? "hi" : "en",
-      input.question.trim().slice(0, 2000),
-      JSON.stringify(input.options.slice(0, 6).map((opt) => String(opt).trim().slice(0, 400))),
-      Math.max(0, Math.min(5, Number(input.correctAnswer) || 0)),
-      input.explanation.trim().slice(0, 2000),
-      Number(input.marks ?? 2) || 2,
-      Math.max(0, Number(input.negativeMarks ?? 0.5) || 0),
-      (input.source || "Admin Added Practice Question").trim().slice(0, 120),
-      input.year ? Number(input.year) : null,
-      nowIso(),
+      record.exam_slug,
+      record.subject,
+      record.chapter,
+      record.topic,
+      record.difficulty,
+      record.question_type,
+      record.language,
+      record.question,
+      record.options_json,
+      record.correct_answer,
+      record.explanation,
+      record.marks,
+      record.negative_marks,
+      record.source,
+      record.year,
+      record.created_at,
     );
   return Number(res.lastInsertRowid);
 }
 
-export function deleteCustomQuestion(id: number): boolean {
+/** Inserts many validated custom questions in one Supabase request (or one SQLite transaction). */
+export async function createCustomQuestions(inputs: CustomQuestionInput[]): Promise<number> {
+  if (inputs.length === 0) return 0;
+  const records = inputs.map(prepareCustomQuestion);
+  const service = getServiceSupabase();
+  if (service) {
+    const { data, error } = await service.from("custom_questions").insert(records).select("id");
+    if (error) throw new Error(error.message || "Could not save questions to Supabase.");
+    return Array.isArray(data) ? data.length : records.length;
+  }
   const db = getDb();
-  const res = db.prepare("DELETE FROM custom_questions WHERE id = ?").run(id);
+  const insert = db.prepare(INSERT_CUSTOM_QUESTION_SQL);
+  db.exec("BEGIN");
+  try {
+    for (const record of records) {
+      insert.run(
+        record.exam_slug,
+        record.subject,
+        record.chapter,
+        record.topic,
+        record.difficulty,
+        record.question_type,
+        record.language,
+        record.question,
+        record.options_json,
+        record.correct_answer,
+        record.explanation,
+        record.marks,
+        record.negative_marks,
+        record.source,
+        record.year,
+        record.created_at,
+      );
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+  return records.length;
+}
+
+export async function deleteCustomQuestion(id: string | number): Promise<boolean> {
+  const rawId = String(id).trim();
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawId);
+  if (isUuid) {
+    const service = getServiceSupabase();
+    if (!service) return false;
+    const { data, error } = await service.from("custom_questions").delete().eq("id", rawId).select("id");
+    if (error) {
+      console.error("Supabase custom_questions delete failed:", error.message);
+      return false;
+    }
+    return Array.isArray(data) && data.length > 0;
+  }
+  const numericId = Number(rawId);
+  if (!Number.isInteger(numericId) || numericId <= 0) return false;
+  const db = getDb();
+  const res = db.prepare("DELETE FROM custom_questions WHERE id = ?").run(numericId);
   return Number(res.changes) > 0;
 }
 

@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     const page = Number(searchParams.get("page") || "1") || 1;
     const pageSize = Number(searchParams.get("pageSize") || "12") || 12;
 
-    const result = getUnifiedQuestions({ examSlug, subject, difficulty, search, random, page, pageSize });
+    const result = await getUnifiedQuestions({ examSlug, subject, difficulty, search, random, page, pageSize });
     return NextResponse.json(result);
   } catch (error) {
     console.error("GET /api/questions failed:", error instanceof Error ? error.message : error);

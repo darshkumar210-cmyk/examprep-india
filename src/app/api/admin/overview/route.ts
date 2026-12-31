@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized: verified admin access required." }, { status: 403 });
   }
   try {
-    const analytics = getAdminAnalytics();
+    const analytics = await getAdminAnalytics();
     const exams = getAllExams();
     const mockPapers = getMockTestPapers({ includeInactive: true });
 
