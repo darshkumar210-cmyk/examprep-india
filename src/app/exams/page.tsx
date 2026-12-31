@@ -10,18 +10,18 @@ import { getAllExams } from "@/lib/queries";
 import { badgeClass, btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Exams Hub 2027 – Explore 18 Competitive Exams",
+  title: "Exams Hub 2027 – 18 Competitive Exams & Bihar Guides",
   description:
-    "Explore 18 Indian competitive exams in one place: SSC CGL, SSC CHSL, SSC MTS, RBI Grade B, IBPS PO, IBPS Clerk, SBI PO, SBI Clerk, UPSC CDS, NDA, AFCAT, NEET UG, JEE Main, CAT, CLAT, CUET UG, GATE and UPSC Civil Services.",
+    "Explore 18 Indian competitive exams and verified Bihar exam guides: SSC CGL, IBPS PO, UPSC, NEET, JEE Main, BPSC CCE and Bihar Police Constable.",
   path: "/exams",
   keywords: [
     "competitive exams in India",
     "list of government exams 2027",
+    "BPSC CCE",
+    "Bihar Police Constable",
     "SSC CGL",
     "IBPS PO",
     "UPSC Civil Services",
-    "NEET UG",
-    "JEE Main",
   ],
 });
 

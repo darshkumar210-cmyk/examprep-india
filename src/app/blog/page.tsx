@@ -10,17 +10,18 @@ import { pageMetadata } from "@/lib/metadata";
 import { btnSecondary, cardClass, inputClass } from "@/lib/ui";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Blog – Exam Preparation, Study Tips, Current Affairs & Exam Strategies",
+  title: "Exam Prep Blog – Study Tips, Strategy & Exam News",
   description:
-    "Read practical exam preparation articles for Indian students: study strategies, revision tips, current affairs, subject guides, exam news and honest book reviews for SSC, banking, defence, NEET, JEE, CAT, CLAT, CUET, GATE and UPSC.",
+    "Practical exam preparation articles for BPSC, Bihar Police, SSC, UPSC and other Indian exams: study plans, revision tips, current affairs and strategy.",
   path: "/blog",
   keywords: [
     "exam preparation blog India",
+    "BPSC preparation blog",
+    "Bihar Police exam tips",
     "competitive exam strategy",
     "study tips",
     "current affairs quiz",
     "government job updates",
-    "book reviews for competitive exams",
   ],
 });
 

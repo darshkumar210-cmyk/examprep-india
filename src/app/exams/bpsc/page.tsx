@@ -4,9 +4,9 @@ import { bpscExam } from "@/lib/data/verified-exams";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "BPSC CCE 2027: 72nd Exam Date, Vacancies, Eligibility & Pattern",
+  title: "BPSC CCE 2027: Exam Date, Vacancies & Eligibility",
   description:
-    "Official-source BPSC CCE guide: 72nd Integrated CCE Preliminary exam on 17 January 2027, 1,189 vacancies, eligibility, selection stages and official BPSC links. Last checked 30 December 2026.",
+    "BPSC 72nd CCE guide: prelims on 17 January 2027, 1,189 vacancies, eligibility, pattern and official BPSC links. Last checked 30 December 2026.",
   path: "/exams/bpsc",
   keywords: [
     "BPSC CCE",

@@ -4,9 +4,9 @@ import { biharPoliceExam } from "@/lib/data/verified-exams";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Bihar Police Constable (CSBC): Eligibility, Exam Pattern, PET & Notices",
+  title: "Bihar Police Constable: Eligibility, Pattern & PET",
   description:
-    "Official-source Bihar Police constable guide: latest CSBC advertisement status, eligibility, written exam pattern, PET standards and official CSBC links. Last checked 30 December 2026.",
+    "Bihar Police constable guide: CSBC notice status, eligibility, written exam pattern, PET standards and official links. Last checked 30 December 2026.",
   path: "/exams/bihar-police",
   keywords: [
     "Bihar Police Constable",

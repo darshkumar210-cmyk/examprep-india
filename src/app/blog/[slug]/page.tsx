@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     section: article.category,
     tags: Array.from(new Set(articleTags)),
     keywords: [article.category, ...examNames, "exam preparation", "Exam Prep India"],
+    absoluteTitle: true,
   });
 }
 

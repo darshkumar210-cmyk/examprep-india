@@ -19,6 +19,7 @@ interface PageMetadataInput {
   section?: string;
   tags?: string[];
   noIndex?: boolean;
+  absoluteTitle?: boolean;
 }
 
 export function absoluteUrl(path: string): string {
@@ -38,13 +39,14 @@ export function pageMetadata({
   section,
   tags,
   noIndex,
+  absoluteTitle = false,
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const image = `${SITE_URL}/og`;
   const isArticle = type === "article";
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords,
     alternates: { canonical: url },

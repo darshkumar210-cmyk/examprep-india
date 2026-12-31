@@ -6,11 +6,16 @@ import { getAllBlogArticles } from "@/lib/content";
 import { getAllExams, getPyqs } from "@/lib/queries";
 import { slugify } from "@/lib/utils";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
+  const allArticles = await getAllBlogArticles();
+  const latestArticleUpdate = allArticles.reduce((latest, article) => {
+    const date = article.updatedAt || article.published_date || "";
+    return date > latest ? date : latest;
+  }, "");
   const add = (
     path: string,
     priority = 0.5,
@@ -23,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Main tabs and key public pages (exclude /dashboard, /admin, /login, /signup, /api, /test).
   add("", 1.0, "daily");
   add("/exams", 0.9);
-  add("/blog", 0.8, "daily");
+  add("/blog", 0.8, "daily", latestArticleUpdate || now);
   add("/pyqs", 0.8);
   add("/previous-year-papers", 0.8);
   add("/practice", 0.8);
@@ -82,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  for (const article of await getAllBlogArticles()) {
+  for (const article of allArticles) {
     add(
       `/blog/${article.slug}`,
       article.exam_ids.length === 1 ? 0.7 : 0.8,
